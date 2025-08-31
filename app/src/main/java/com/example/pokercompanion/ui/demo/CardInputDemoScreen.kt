@@ -1,0 +1,246 @@
+package com.example.pokercompanion.ui.demo
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.pokercompanion.model.PlayingCard
+import com.example.pokercompanion.model.Rank
+import com.example.pokercompanion.model.Suit
+import com.example.pokercompanion.ui.components.CardSuitRow
+import com.example.pokercompanion.ui.components.RankSelector
+import com.example.pokercompanion.ui.theme.PokerCompanionTheme
+
+@Composable
+fun CardInputDemoScreen() {
+    var selectedCards by remember { mutableStateOf(emptySet<PlayingCard>()) }
+    var showRankSelector by remember { mutableStateOf(false) }
+    var currentSuit: Suit? by remember { mutableStateOf(null) }
+    var stealthMode by remember { mutableStateOf(false) }
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Header
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "🃏 Poker Companion",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = "Card Input System Demo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+        
+        // Controls
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = { selectedCards = emptySet() },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Clear All")
+            }
+            
+            Button(
+                onClick = { stealthMode = !stealthMode },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(if (stealthMode) "Normal Mode" else "Stealth Mode")
+            }
+        }
+        
+        // Status
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp)
+            ) {
+                Text(
+                    text = "Selected Cards: ${selectedCards.size}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (selectedCards.isNotEmpty()) {
+                    Text(
+                        text = selectedCards.joinToString(", ") { it.displayText },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (stealthMode) {
+                    Text(
+                        text = "🥷 Stealth Mode Active",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+        
+        // Card Input Interface
+        Text(
+            text = "Select Cards",
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        
+        // Display all four suits
+        Suit.values().forEach { suit ->
+            val suitCards = selectedCards.filter { it.suit == suit }
+            // In standard poker, there are no invalid cards since each card is unique
+            val invalidCards = emptySet<PlayingCard>()
+            
+            CardSuitRow(
+                suit = suit,
+                cards = suitCards.take(5) + List(maxOf(0, 5 - suitCards.size)) { null },
+                selectedCards = selectedCards,
+                invalidCards = invalidCards,
+                stealthMode = stealthMode,
+                onCardClick = { index ->
+                    // Show rank selector for empty slots or existing cards
+                    currentSuit = suit
+                    showRankSelector = true
+                },
+                onCardLongClick = { index ->
+                    // Remove card from selection
+                    if (index < suitCards.size) {
+                        selectedCards = selectedCards - suitCards[index]
+                    }
+                }
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        // Instructions
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "How to Use",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                listOf(
+                    "👆 Tap empty slot to add a card",
+                    "📱 Feel haptic feedback on interactions", 
+                    "🔄 Long press to remove cards",
+                    "🃏 Same ranks allowed in different suits (e.g., A♠ and A♥)",
+                    "🥷 Toggle stealth mode for discrete play",
+                    "🔊 Screen reader accessible"
+                ).forEach { instruction ->
+                    Text(
+                        text = instruction,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(vertical = 2.dp)
+                    )
+                }
+            }
+        }
+    }
+    
+    // Rank selector overlay
+    if (showRankSelector && currentSuit != null) {
+        val usedCardsInCurrentSuit = selectedCards.filter { it.suit == currentSuit }
+        val usedRanksInCurrentSuit = usedCardsInCurrentSuit.map { it.rank }.toSet()
+        val availableRanks = Rank.values().filterNot { usedRanksInCurrentSuit.contains(it) }
+        
+        RankSelector(
+            availableRanks = availableRanks,
+            stealthMode = stealthMode,
+            onRankSelected = { rank ->
+                selectedCards = selectedCards + PlayingCard(rank, currentSuit!!)
+                showRankSelector = false
+                currentSuit = null
+            },
+            onDismiss = {
+                showRankSelector = false
+                currentSuit = null
+            },
+            isVisible = true
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardInputDemoScreenPreview() {
+    PokerCompanionTheme {
+        CardInputDemoScreen()
+    }
+}
+
+@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CardInputDemoScreenDarkPreview() {
+    PokerCompanionTheme {
+        CardInputDemoScreen()
+    }
+}

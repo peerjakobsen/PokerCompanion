@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import com.example.pokercompanion.model.PlayingCard
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
+import com.example.pokercompanion.ui.utils.suitRowAccessibility
 
 @Composable
 fun CardSuitRow(
@@ -76,24 +78,32 @@ fun CardSuitRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .clearAndSetSemantics {
-                    contentDescription = suitRowDescription
-                },
+                .suitRowAccessibility(
+                    suit = suit,
+                    cardCount = cards.size,
+                    selectedCount = selectedCards.filter { it.suit == suit }.size
+                ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Ensure we have exactly 5 card slots (standard for poker)
-            val cardSlots = cards.take(5) + List(maxOf(0, 5 - cards.size)) { null }
+            val cardSlots = remember(cards) {
+                cards.take(5) + List(maxOf(0, 5 - cards.size)) { null }
+            }
             
             cardSlots.forEachIndexed { index, card ->
-                CardPill(
-                    card = card,
-                    state = cardStates.getOrElse(index) { CardPillState.UNSELECTED },
-                    onClick = { onCardClick(index) },
-                    onLongClick = { onCardLongClick(index) },
-                    stealthMode = stealthMode,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
+                // Use stable key for better recomposition performance
+                key(index, card?.rank, card?.suit) {
+                    CardPill(
+                        card = card,
+                        state = cardStates.getOrElse(index) { CardPillState.UNSELECTED },
+                        onClick = { onCardClick(index) },
+                        onLongClick = { onCardLongClick(index) },
+                        stealthMode = stealthMode,
+                        position = index,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                }
             }
         }
     }

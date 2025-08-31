@@ -52,43 +52,43 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 3: Haptic Feedback and Performance Integration
 **Objective:** Integrate Android haptic feedback APIs and optimize performance for smooth interactions
 
-- [ ] 3.1 Write integration tests for haptic feedback triggers
-- [ ] 3.2 Implement HapticFeedback integration
-  - [ ] 3.2.1 Add haptic feedback for card selection actions
-  - [ ] 3.2.2 Implement different haptic patterns for various interactions
-  - [ ] 3.2.3 Add haptic feedback for validation errors
-- [ ] 3.3 Optimize Compose performance
-  - [ ] 3.3.1 Implement stable keys for LazyRow/LazyColumn components
-  - [ ] 3.3.2 Use remember and mutableStateOf appropriately
-  - [ ] 3.3.3 Minimize recomposition with derivedStateOf for computed values
-- [ ] 3.4 Add gesture recognition optimization
-  - [ ] 3.4.1 Implement proper touch target sizes (minimum 48dp)
-  - [ ] 3.4.2 Add gesture conflict resolution for overlapping touch areas
-  - [ ] 3.4.3 Optimize gesture detection for fast tapping scenarios
-- [ ] 3.5 Implement accessibility features
-  - [ ] 3.5.1 Add content descriptions for card components
-  - [ ] 3.5.2 Implement semantic properties for screen readers
-  - [ ] 3.5.3 Add accessibility actions for card selection
-- [ ] 3.6 Verify integration with performance and accessibility tests
+- [x] 3.1 Write integration tests for haptic feedback triggers
+- [x] 3.2 Implement HapticFeedback integration
+  - [x] 3.2.1 Add haptic feedback for card selection actions
+  - [x] 3.2.2 Implement different haptic patterns for various interactions
+  - [x] 3.2.3 Add haptic feedback for validation errors
+- [x] 3.3 Optimize Compose performance
+  - [x] 3.3.1 Implement stable keys for LazyRow/LazyColumn components
+  - [x] 3.3.2 Use remember and mutableStateOf appropriately
+  - [x] 3.3.3 Minimize recomposition with derivedStateOf for computed values
+- [x] 3.4 Add gesture recognition optimization
+  - [x] 3.4.1 Implement proper touch target sizes (minimum 48dp)
+  - [x] 3.4.2 Add gesture conflict resolution for overlapping touch areas
+  - [x] 3.4.3 Optimize gesture detection for fast tapping scenarios
+- [x] 3.5 Implement accessibility features
+  - [x] 3.5.1 Add content descriptions for card components
+  - [x] 3.5.2 Implement semantic properties for screen readers
+  - [x] 3.5.3 Add accessibility actions for card selection
+- [x] 3.6 Verify integration with performance and accessibility tests
 
 ### Task 4: Data Layer and Repository Implementation
 **Objective:** Implement repository pattern and data persistence for card input system
 
-- [ ] 4.1 Write unit tests for CardRepository and validation service
-- [ ] 4.2 Create CardValidationService
-  - [ ] 4.2.1 Implement card validation business logic
-  - [ ] 4.2.2 Add duplicate detection algorithms
-  - [ ] 4.2.3 Create validation result data classes
-- [ ] 4.3 Implement CardInputRepository
-  - [ ] 4.3.1 Create repository interface for card input operations
-  - [ ] 4.3.2 Implement local state persistence using DataStore
-  - [ ] 4.3.3 Add methods for saving and retrieving card selections
-- [ ] 4.4 Add dependency injection setup
-  - [ ] 4.4.1 Configure Hilt modules for repository and services
-  - [ ] 4.4.2 Inject dependencies into ViewModel
-  - [ ] 4.4.3 Set up proper scoping for repository instances
-- [ ] 4.5 Implement error handling and logging
-  - [ ] 4.5.1 Add try-catch blocks for data operations
-  - [ ] 4.5.2 Implement proper error states in StateFlow
-  - [ ] 4.5.3 Add logging for debugging and monitoring
-- [ ] 4.6 Verify data layer with integration tests
+- [x] 4.1 Write unit tests for CardRepository and validation service
+- [x] 4.2 Create CardValidationService
+  - [x] 4.2.1 Implement card validation business logic
+  - [x] 4.2.2 Add duplicate detection algorithms
+  - [x] 4.2.3 Create validation result data classes
+- [x] 4.3 Implement CardInputRepository
+  - [x] 4.3.1 Create repository interface for card input operations
+  - [x] 4.3.2 Implement local state persistence using DataStore
+  - [x] 4.3.3 Add methods for saving and retrieving card selections
+- [x] 4.4 Add dependency injection setup
+  - [x] 4.4.1 Configure Hilt modules for repository and services
+  - [x] 4.4.2 Inject dependencies into ViewModel
+  - [x] 4.4.3 Set up proper scoping for repository instances
+- [x] 4.5 Implement error handling and logging
+  - [x] 4.5.1 Add try-catch blocks for data operations
+  - [x] 4.5.2 Implement proper error states in StateFlow
+  - [x] 4.5.3 Add logging for debugging and monitoring
+- [x] 4.6 Verify data layer with integration tests

@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +50,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import com.example.pokercompanion.model.Rank
+import com.example.pokercompanion.service.rememberHapticFeedbackService
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
+import com.example.pokercompanion.ui.utils.minimumTouchTarget
+import com.example.pokercompanion.ui.utils.modalAccessibility
+import com.example.pokercompanion.ui.utils.rankButtonAccessibility
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -61,7 +66,7 @@ fun RankSelector(
     stealthMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val hapticFeedback = LocalHapticFeedback.current
+    val hapticFeedbackService = rememberHapticFeedbackService()
     
     // Animation states
     val scaleAnimation by animateFloatAsState(
@@ -101,7 +106,10 @@ fun RankSelector(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
-                    ) { onDismiss() },
+                    ) { 
+                        hapticFeedbackService.modalDismiss()
+                        onDismiss() 
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 // Modal card content
@@ -113,6 +121,10 @@ fun RankSelector(
                         .scale(scaleAnimation)
                         .alpha(alphaAnimation)
                         .zIndex(1f)
+                        .modalAccessibility(
+                            title = "Select Rank dialog",
+                            dismissLabel = "Close rank selector"
+                        )
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -147,27 +159,32 @@ fun RankSelector(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             // Display ranks in poker order: A, K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2
-                            val orderedRanks = listOf(
-                                Rank.ACE, Rank.KING, Rank.QUEEN, Rank.JACK, Rank.TEN,
-                                Rank.NINE, Rank.EIGHT, Rank.SEVEN, Rank.SIX, Rank.FIVE,
-                                Rank.FOUR, Rank.THREE, Rank.TWO
-                            )
+                            val orderedRanks = remember {
+                                listOf(
+                                    Rank.ACE, Rank.KING, Rank.QUEEN, Rank.JACK, Rank.TEN,
+                                    Rank.NINE, Rank.EIGHT, Rank.SEVEN, Rank.SIX, Rank.FIVE,
+                                    Rank.FOUR, Rank.THREE, Rank.TWO
+                                )
+                            }
                             
                             orderedRanks.forEach { rank ->
                                 val isAvailable = availableRanks.contains(rank)
                                 
-                                RankButton(
-                                    rank = rank,
-                                    isEnabled = isAvailable,
-                                    onClick = {
-                                        if (isAvailable) {
-                                            hapticFeedback.performHapticFeedback(
-                                                HapticFeedbackType.LongPress
-                                            )
-                                            onRankSelected(rank)
+                                // Use stable key for better recomposition performance
+                                key(rank) {
+                                    RankButton(
+                                        rank = rank,
+                                        isEnabled = isAvailable,
+                                        onClick = {
+                                            if (isAvailable) {
+                                                hapticFeedbackService.rankSelection()
+                                                onRankSelected(rank)
+                                            } else {
+                                                hapticFeedbackService.validationError()
+                                            }
                                         }
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
                         
@@ -221,6 +238,7 @@ private fun RankButton(
     Surface(
         modifier = modifier
             .size(52.dp)
+            .minimumTouchTarget()
             .clip(RoundedCornerShape(12.dp))
             .alpha(alpha)
             .border(
@@ -229,14 +247,10 @@ private fun RankButton(
                 shape = RoundedCornerShape(12.dp)
             )
             .clickable(enabled = isEnabled) { onClick() }
-            .semantics {
-                contentDescription = if (isEnabled) {
-                    "Select ${rank.displayName}"
-                } else {
-                    "${rank.displayName} unavailable"
-                }
-                role = androidx.compose.ui.semantics.Role.Button
-            },
+            .rankButtonAccessibility(
+                rank = rank,
+                isEnabled = isEnabled
+            ),
         color = containerColor,
         shape = RoundedCornerShape(12.dp)
     ) {

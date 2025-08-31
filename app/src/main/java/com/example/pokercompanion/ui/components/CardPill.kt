@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -28,11 +29,14 @@ import androidx.compose.ui.unit.dp
 import com.example.pokercompanion.model.PlayingCard
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
+import com.example.pokercompanion.service.rememberHapticFeedbackService
 import com.example.pokercompanion.ui.theme.BlackCardDark
 import com.example.pokercompanion.ui.theme.BlackCardLight
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
 import com.example.pokercompanion.ui.theme.RedCardDark
 import com.example.pokercompanion.ui.theme.RedCardLight
+import com.example.pokercompanion.ui.utils.cardTouchTarget
+import com.example.pokercompanion.ui.utils.cardPillAccessibility
 
 enum class CardPillState {
     UNSELECTED,
@@ -48,9 +52,10 @@ fun CardPill(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     stealthMode: Boolean = false,
+    position: Int? = null,
     modifier: Modifier = Modifier
 ) {
-    val hapticFeedback = LocalHapticFeedback.current
+    val hapticFeedbackService = rememberHapticFeedbackService()
     val isSystemInDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
     
     val containerColor = when (state) {
@@ -90,7 +95,7 @@ fun CardPill(
     
     Box(
         modifier = modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .cardTouchTarget()
             .clip(RoundedCornerShape(12.dp))
             .background(containerColor)
             .border(
@@ -100,13 +105,25 @@ fun CardPill(
             )
             .alpha(alpha)
             .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
+                onClick = {
+                    // Provide appropriate haptic feedback based on card state
+                    when (state) {
+                        CardPillState.INVALID -> hapticFeedbackService.validationError()
+                        else -> hapticFeedbackService.cardSelection()
+                    }
+                    onClick()
+                },
+                onLongClick = {
+                    // Strong haptic feedback for card modification/removal
+                    hapticFeedbackService.cardModification()
+                    onLongClick()
+                }
             )
-            .semantics {
-                contentDescription = accessibilityDescription
-                role = androidx.compose.ui.semantics.Role.Button
-            }
+            .cardPillAccessibility(
+                card = card,
+                state = state,
+                position = position
+            )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
