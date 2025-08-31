@@ -28,7 +28,11 @@ import androidx.compose.ui.unit.dp
 import com.example.pokercompanion.model.PlayingCard
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
+import com.example.pokercompanion.ui.theme.BlackCardDark
+import com.example.pokercompanion.ui.theme.BlackCardLight
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
+import com.example.pokercompanion.ui.theme.RedCardDark
+import com.example.pokercompanion.ui.theme.RedCardLight
 
 enum class CardPillState {
     UNSELECTED,
@@ -43,21 +47,31 @@ fun CardPill(
     state: CardPillState = CardPillState.UNSELECTED,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
+    stealthMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+    val isSystemInDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
     
     val containerColor = when (state) {
-        CardPillState.UNSELECTED -> MaterialTheme.colorScheme.surface
+        CardPillState.UNSELECTED -> if (stealthMode) {
+            if (isSystemInDarkTheme) androidx.compose.ui.graphics.Color(0xFF1E1E1E)
+            else androidx.compose.ui.graphics.Color(0xFFF5F5F5)
+        } else {
+            MaterialTheme.colorScheme.surface
+        }
         CardPillState.SELECTED -> MaterialTheme.colorScheme.primaryContainer
         CardPillState.INVALID -> MaterialTheme.colorScheme.errorContainer
     }
     
     val contentColor = when (state) {
-        CardPillState.UNSELECTED -> if (card?.isRed == true) {
-            MaterialTheme.colorScheme.error
+        CardPillState.UNSELECTED -> if (stealthMode) {
+            if (isSystemInDarkTheme) androidx.compose.ui.graphics.Color(0xFF9E9E9E)
+            else androidx.compose.ui.graphics.Color(0xFF757575)
+        } else if (card?.isRed == true) {
+            if (isSystemInDarkTheme) RedCardDark else RedCardLight
         } else {
-            MaterialTheme.colorScheme.onSurface
+            if (isSystemInDarkTheme) BlackCardDark else BlackCardLight
         }
         CardPillState.SELECTED -> MaterialTheme.colorScheme.onPrimaryContainer
         CardPillState.INVALID -> MaterialTheme.colorScheme.onErrorContainer

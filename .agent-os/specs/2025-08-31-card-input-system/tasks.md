@@ -15,39 +15,39 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [x] 1.2.1 Implement card rank and suit display states
   - [x] 1.2.2 Add visual feedback states (selected, unselected, invalid)
   - [x] 1.2.3 Apply Material 3 color tokens and typography
-- [ ] 1.3 Create CardSuitRow Compose component for suit grouping
-  - [ ] 1.3.1 Implement horizontal scrolling layout
-  - [ ] 1.3.2 Add spacing and alignment using Compose modifiers
-  - [ ] 1.3.3 Optimize recomposition with remember and derivedStateOf
-- [ ] 1.4 Implement RankSelector overlay component
-  - [ ] 1.4.1 Create modal bottom sheet or dialog for rank selection
-  - [ ] 1.4.2 Add rank grid layout with proper touch targets
-  - [ ] 1.4.3 Implement dismissal gestures and animations
-- [ ] 1.5 Add Dark/Light theme support
-  - [ ] 1.5.1 Define theme-aware color schemes for card components
-  - [ ] 1.5.2 Test component appearance in both themes
-- [ ] 1.6 Verify UI components with Compose UI tests
+- [x] 1.3 Create CardSuitRow Compose component for suit grouping
+  - [x] 1.3.1 Implement horizontal scrolling layout
+  - [x] 1.3.2 Add spacing and alignment using Compose modifiers
+  - [x] 1.3.3 Optimize recomposition with remember and derivedStateOf
+- [x] 1.4 Implement RankSelector overlay component
+  - [x] 1.4.1 Create modal bottom sheet or dialog for rank selection
+  - [x] 1.4.2 Add rank grid layout with proper touch targets
+  - [x] 1.4.3 Implement dismissal gestures and animations
+- [x] 1.5 Add Dark/Light theme support
+  - [x] 1.5.1 Define theme-aware color schemes for card components
+  - [x] 1.5.2 Test component appearance in both themes
+- [x] 1.6 Verify UI components with Compose UI tests
 
 ### Task 2: ViewModel and State Management
 **Objective:** Implement MVVM architecture with StateFlow for card input state management
 
-- [ ] 2.1 Write unit tests for CardInputViewModel state transitions
-- [ ] 2.2 Create CardInputViewModel with StateFlow state management
-  - [ ] 2.2.1 Define CardInputState data class with card selections
-  - [ ] 2.2.2 Implement StateFlow for reactive UI updates
-  - [ ] 2.2.3 Add methods for card selection and deselection
-- [ ] 2.3 Implement card validation logic
-  - [ ] 2.3.1 Create validation rules for duplicate card prevention
-  - [ ] 2.3.2 Add validation for maximum card limits (2 hole cards, 5 community)
-  - [ ] 2.3.3 Implement real-time validation feedback
-- [ ] 2.4 Add gesture handling in ViewModel
-  - [ ] 2.4.1 Handle tap gestures for card selection/deselection
-  - [ ] 2.4.2 Implement long press for card modification
-  - [ ] 2.4.3 Add swipe gestures for quick clear actions
-- [ ] 2.5 Implement clear and reset functionality
-  - [ ] 2.5.1 Add methods to clear individual card selections
-  - [ ] 2.5.2 Implement full reset of all card inputs
-- [ ] 2.6 Verify ViewModel behavior with unit tests
+- [x] 2.1 Write unit tests for CardInputViewModel state transitions
+- [x] 2.2 Create CardInputViewModel with StateFlow state management
+  - [x] 2.2.1 Define CardInputState data class with card selections
+  - [x] 2.2.2 Implement StateFlow for reactive UI updates
+  - [x] 2.2.3 Add methods for card selection and deselection
+- [x] 2.3 Implement card validation logic
+  - [x] 2.3.1 Create validation rules for duplicate card prevention
+  - [x] 2.3.2 Add validation for maximum card limits (2 hole cards, 5 community)
+  - [x] 2.3.3 Implement real-time validation feedback
+- [x] 2.4 Add gesture handling in ViewModel
+  - [x] 2.4.1 Handle tap gestures for card selection/deselection
+  - [x] 2.4.2 Implement long press for card modification
+  - [x] 2.4.3 Add swipe gestures for quick clear actions
+- [x] 2.5 Implement clear and reset functionality
+  - [x] 2.5.1 Add methods to clear individual card selections
+  - [x] 2.5.2 Implement full reset of all card inputs
+- [x] 2.6 Verify ViewModel behavior with unit tests
 
 ### Task 3: Haptic Feedback and Performance Integration
 **Objective:** Integrate Android haptic feedback APIs and optimize performance for smooth interactions
