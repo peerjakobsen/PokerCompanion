@@ -1,0 +1,135 @@
+package com.example.pokercompanion.ui.components
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.pokercompanion.model.PlayingCard
+import com.example.pokercompanion.model.Rank
+import com.example.pokercompanion.model.Suit
+import com.example.pokercompanion.ui.theme.PokerCompanionTheme
+
+enum class CardPillState {
+    UNSELECTED,
+    SELECTED,
+    INVALID
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun CardPill(
+    card: PlayingCard?,
+    state: CardPillState = CardPillState.UNSELECTED,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val hapticFeedback = LocalHapticFeedback.current
+    
+    val containerColor = when (state) {
+        CardPillState.UNSELECTED -> MaterialTheme.colorScheme.surface
+        CardPillState.SELECTED -> MaterialTheme.colorScheme.primaryContainer
+        CardPillState.INVALID -> MaterialTheme.colorScheme.errorContainer
+    }
+    
+    val contentColor = when (state) {
+        CardPillState.UNSELECTED -> if (card?.isRed == true) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+        CardPillState.SELECTED -> MaterialTheme.colorScheme.onPrimaryContainer
+        CardPillState.INVALID -> MaterialTheme.colorScheme.onErrorContainer
+    }
+    
+    val borderColor = when (state) {
+        CardPillState.UNSELECTED -> MaterialTheme.colorScheme.outline
+        CardPillState.SELECTED -> MaterialTheme.colorScheme.primary
+        CardPillState.INVALID -> MaterialTheme.colorScheme.error
+    }
+    
+    val alpha = if (state == CardPillState.INVALID) 0.7f else 1.0f
+    
+    val displayText = card?.displayText ?: "?"
+    val accessibilityDescription = card?.contentDescription ?: "Empty card slot"
+    
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(containerColor)
+            .border(
+                width = 1.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .alpha(alpha)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+            .semantics {
+                contentDescription = accessibilityDescription
+                role = androidx.compose.ui.semantics.Role.Button
+            }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = displayText,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = contentColor
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardPillPreview() {
+    PokerCompanionTheme {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            CardPill(
+                card = PlayingCard(Rank.ACE, Suit.SPADES),
+                state = CardPillState.UNSELECTED
+            )
+            CardPill(
+                card = PlayingCard(Rank.KING, Suit.HEARTS),
+                state = CardPillState.SELECTED
+            )
+            CardPill(
+                card = PlayingCard(Rank.QUEEN, Suit.DIAMONDS),
+                state = CardPillState.INVALID
+            )
+            CardPill(
+                card = null,
+                state = CardPillState.UNSELECTED
+            )
+        }
+    }
+}

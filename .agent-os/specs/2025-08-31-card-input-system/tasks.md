@@ -10,11 +10,11 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 1: UI Components Implementation
 **Objective:** Implement Jetpack Compose components with Material 3 design for card input interface
 
-- [ ] 1.1 Write Compose UI tests for CardPill component interactions
-- [ ] 1.2 Create CardPill Compose component with Material 3 styling
-  - [ ] 1.2.1 Implement card rank and suit display states
-  - [ ] 1.2.2 Add visual feedback states (selected, unselected, invalid)
-  - [ ] 1.2.3 Apply Material 3 color tokens and typography
+- [x] 1.1 Write Compose UI tests for CardPill component interactions
+- [x] 1.2 Create CardPill Compose component with Material 3 styling
+  - [x] 1.2.1 Implement card rank and suit display states
+  - [x] 1.2.2 Add visual feedback states (selected, unselected, invalid)
+  - [x] 1.2.3 Apply Material 3 color tokens and typography
 - [ ] 1.3 Create CardSuitRow Compose component for suit grouping
   - [ ] 1.3.1 Implement horizontal scrolling layout
   - [ ] 1.3.2 Add spacing and alignment using Compose modifiers
