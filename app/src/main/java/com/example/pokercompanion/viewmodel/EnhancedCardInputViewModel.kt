@@ -132,7 +132,9 @@ class EnhancedCardInputViewModel @Inject constructor(
     }
 
     fun setCalculatingState(isCalculating: Boolean) {
+        println("DEBUG: ViewModel setCalculatingState($isCalculating)")
         _equityState.value = _equityState.value.copy(isCalculating = isCalculating)
+        println("DEBUG: ViewModel state after update: isCalculating=${_equityState.value.isCalculating}")
     }
 
     fun updateEquityConfiguration(config: EquityConfiguration) {
@@ -156,10 +158,12 @@ class EnhancedCardInputViewModel @Inject constructor(
     ) {
         viewModelScope.launch {
             try {
+                println("DEBUG: ViewModel calculateEquity - setting isCalculating = true")
                 _equityState.value = _equityState.value.copy(
                     isCalculating = true,
                     error = null
                 )
+                println("DEBUG: ViewModel state after setting calculating: isCalculating=${_equityState.value.isCalculating}")
 
                 val result = equityRepository.calculateEquity(
                     playerHands = playerHands,
@@ -170,6 +174,7 @@ class EnhancedCardInputViewModel @Inject constructor(
                 // Add to history
                 historyService.addCalculation(playerHands, communityCards, result)
                 
+                println("DEBUG: ViewModel calculateEquity - calculation complete, setting result")
                 _equityState.value = EquityState(
                     isCalculating = false,
                     result = result,
@@ -178,6 +183,7 @@ class EnhancedCardInputViewModel @Inject constructor(
                     cacheHitRate = 0.0,
                     iterations = result.iterations
                 )
+                println("DEBUG: ViewModel final state: isCalculating=${_equityState.value.isCalculating}, hasResult=${_equityState.value.result != null}")
             } catch (e: Exception) {
                 _equityState.value = _equityState.value.copy(
                     isCalculating = false,
