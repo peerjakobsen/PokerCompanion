@@ -71,9 +71,6 @@ fun CardInputDemoScreen(
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
-            // Add minimum delay to ensure spinner is visible
-            delay(300)
-            
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
             equityViewModel.calculateEquity(playerHands, communityCards)
