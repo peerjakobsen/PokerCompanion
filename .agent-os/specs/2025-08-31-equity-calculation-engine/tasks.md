@@ -10,21 +10,21 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 1: Core Equity Calculation Engine Implementation
 **Objective:** Implement the core Monte Carlo simulation engine and hand evaluation algorithms for Texas Hold'em equity calculations
 
-- [ ] 1.1 Write unit tests for PokerHandEvaluator class
-- [ ] 1.2 Create PokerHandEvaluator with hand ranking logic
-  - [ ] 1.2.1 Implement hand strength calculation (high card to royal flush)
-  - [ ] 1.2.2 Add hand comparison algorithms
-  - [ ] 1.2.3 Create efficient card combination generators
-- [ ] 1.3 Write unit tests for MonteCarloSimulator
-- [ ] 1.4 Implement MonteCarloSimulator class
-  - [ ] 1.4.1 Create configurable simulation iterations (1K-100K)
-  - [ ] 1.4.2 Implement random deck shuffling and dealing
-  - [ ] 1.4.3 Add multi-player equity calculation logic
-- [ ] 1.5 Create EquityCalculationEngine main interface
-  - [ ] 1.5.1 Define calculation input/output data classes
-  - [ ] 1.5.2 Implement performance optimization for mobile
-  - [ ] 1.5.3 Add memory-efficient calculation algorithms
-- [ ] 1.6 Verify core engine with comprehensive unit tests
+- [x] 1.1 Write unit tests for PokerHandEvaluator class
+- [x] 1.2 Create PokerHandEvaluator with hand ranking logic
+  - [x] 1.2.1 Implement hand strength calculation (high card to royal flush)
+  - [x] 1.2.2 Add hand comparison algorithms
+  - [x] 1.2.3 Create efficient card combination generators
+- [x] 1.3 Write unit tests for MonteCarloSimulator
+- [x] 1.4 Implement MonteCarloSimulator class
+  - [x] 1.4.1 Create configurable simulation iterations (1K-100K)
+  - [x] 1.4.2 Implement random deck shuffling and dealing
+  - [x] 1.4.3 Add multi-player equity calculation logic
+- [x] 1.5 Create EquityCalculationEngine main interface
+  - [x] 1.5.1 Define calculation input/output data classes
+  - [x] 1.5.2 Implement performance optimization for mobile
+  - [x] 1.5.3 Add memory-efficient calculation algorithms
+- [x] 1.6 Verify core engine with comprehensive unit tests
 
 ### Task 2: Performance Optimization and Caching
 **Objective:** Implement caching mechanisms and performance optimizations to achieve sub-200ms calculation times
