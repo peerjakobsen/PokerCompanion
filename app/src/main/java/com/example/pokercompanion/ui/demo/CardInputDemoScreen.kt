@@ -60,8 +60,18 @@ fun CardInputDemoScreen(
     val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
     
     // Reset manual calculating state when calculation completes
-    LaunchedEffect(equityState.result, equityState.error) {
-        if (equityState.result != null || equityState.error != null) {
+    LaunchedEffect(equityState.result, equityState.error, equityState.isCalculating) {
+        if (!equityState.isCalculating && (equityState.result != null || equityState.error != null)) {
+            println("DEBUG: Resetting isManuallyCalculating - result=${equityState.result != null}, error=${equityState.error != null}")
+            isManuallyCalculating = false
+        }
+    }
+    
+    // Timeout to force reset spinner after 10 seconds
+    LaunchedEffect(isManuallyCalculating) {
+        if (isManuallyCalculating) {
+            delay(10000) // 10 seconds timeout
+            println("DEBUG: Timeout - forcing spinner reset")
             isManuallyCalculating = false
         }
     }
