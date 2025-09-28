@@ -404,13 +404,21 @@ fun CardInputDemoScreen(
                 selectedCards = selectedCards,
                 invalidCards = invalidCards,
                 onCardClick = { index ->
-                    // Show rank selector for empty slots or existing cards
-                    currentSuit = suit
-                    showRankSelector = true
+                    if (index < suitCards.size) {
+                        // Click on selected card - remove it
+                        selectedCards = selectedCards - suitCards[index]
+                    } else {
+                        // Click on empty slot - show rank selector
+                        currentSuit = suit
+                        showRankSelector = true
+                    }
                 },
                 onCardLongClick = { index ->
-                    // Remove card from selection
                     if (index < suitCards.size) {
+                        // Long press on selected card - edit it (show rank selector)
+                        currentSuit = suit
+                        showRankSelector = true
+                        // Remove the old card first so user can select new one
                         selectedCards = selectedCards - suitCards[index]
                     }
                 }
