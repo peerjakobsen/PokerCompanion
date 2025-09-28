@@ -14,40 +14,27 @@ fun ConfigurationPanel(
     onConfigurationChange: (EquityConfiguration) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            // Calculation method toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Settings",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                
-                TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Hide" else "Show")
-                }
-            }
-
-            if (expanded) {
-                // Calculation method toggle
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Calculation Method",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                Column {
+                    Text(
+                        text = "Calculation Method",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                         Text(
                             text = if (configuration.useMonteCarloCalculation) "Monte Carlo (Precise)" else "Simple (Fast)",
                             style = MaterialTheme.typography.bodySmall,
@@ -143,7 +130,6 @@ fun ConfigurationPanel(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-            }
         }
     }
 }
