@@ -11,6 +11,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -169,11 +171,14 @@ class EnhancedCardInputViewModel @Inject constructor(
                 // Small delay to ensure UI observes the true state
                 delay(200)  // Increased to 200ms for better visibility
 
-                val result = equityRepository.calculateEquity(
-                    playerHands = playerHands,
-                    communityCards = communityCards,
-                    iterations = equityConfiguration.value.iterations
-                )
+                // Run calculation on background thread to avoid blocking UI animations
+                val result = withContext(Dispatchers.IO) {
+                    equityRepository.calculateEquity(
+                        playerHands = playerHands,
+                        communityCards = communityCards,
+                        iterations = equityConfiguration.value.iterations
+                    )
+                }
 
                 // Add to history
                 historyService.addCalculation(playerHands, communityCards, result)
