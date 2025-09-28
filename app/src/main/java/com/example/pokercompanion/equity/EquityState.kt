@@ -14,8 +14,8 @@ data class EquityState(
 }
 
 data class EquityConfiguration(
-    val iterations: Int = 1000,  // Reduced from 10000 for faster UI response
+    val iterations: Int = 100,  // Reduced to 100 for ultra-fast UI response
     val enableCaching: Boolean = true,
     val autoCalculate: Boolean = true,
-    val debounceDelayMs: Long = 300
+    val debounceDelayMs: Long = 0  // Remove debounce delay
 )
