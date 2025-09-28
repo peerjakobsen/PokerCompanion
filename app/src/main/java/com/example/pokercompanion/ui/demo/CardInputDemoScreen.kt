@@ -37,6 +37,7 @@ fun CardInputDemoScreen() {
     var selectedCards by remember { mutableStateOf(emptySet<PlayingCard>()) }
     var showRankSelector by remember { mutableStateOf(false) }
     var currentSuit: Suit? by remember { mutableStateOf(null) }
+    var opponentCount by remember { mutableStateOf(1) }
     var stealthMode by remember { mutableStateOf(false) }
     
     Column(
@@ -164,7 +165,7 @@ fun CardInputDemoScreen() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "vs 1 opponent",
+                            text = "vs $opponentCount opponent${if (opponentCount > 1) "s" else ""}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -174,6 +175,52 @@ fun CardInputDemoScreen() {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+            }
+        }
+        
+        // Opponent Selector
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Opponents: $opponentCount",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { if (opponentCount > 1) opponentCount-- },
+                        enabled = opponentCount > 1
+                    ) {
+                        Text("-")
+                    }
+                    
+                    Text(
+                        text = "$opponentCount",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    
+                    Button(
+                        onClick = { if (opponentCount < 8) opponentCount++ },
+                        enabled = opponentCount < 8
+                    ) {
+                        Text("+")
                     }
                 }
             }
