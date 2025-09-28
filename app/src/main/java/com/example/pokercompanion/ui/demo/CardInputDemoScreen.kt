@@ -94,38 +94,87 @@ fun CardInputDemoScreen() {
             }
         }
         
-        // Status - Hand Cards
-        Card(
+        // Status - Hand Cards and Equity Display
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = if (selectedCards.size < 2) 
-                    MaterialTheme.colorScheme.primaryContainer 
-                else 
-                    MaterialTheme.colorScheme.surfaceVariant
-            )
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
-            ) {
-                Text(
-                    text = "Hand Cards: ${minOf(selectedCards.size, 2)}/2",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (selectedCards.size < 2) 
-                        MaterialTheme.colorScheme.onPrimaryContainer 
+            // Hand Cards (smaller)
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selectedCards.size < 2) 
+                        MaterialTheme.colorScheme.primaryContainer 
                     else 
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        MaterialTheme.colorScheme.surfaceVariant
                 )
-                if (selectedCards.isNotEmpty()) {
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp)
+                ) {
                     Text(
-                        text = selectedCards.take(2).joinToString(", ") { it.displayText },
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "Hand Cards: ${minOf(selectedCards.size, 2)}/2",
+                        style = MaterialTheme.typography.titleSmall,
                         color = if (selectedCards.size < 2) 
                             MaterialTheme.colorScheme.onPrimaryContainer 
                         else 
                             MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (selectedCards.isNotEmpty()) {
+                        Text(
+                            text = selectedCards.take(2).joinToString(", ") { it.displayText },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (selectedCards.size < 2) 
+                                MaterialTheme.colorScheme.onPrimaryContainer 
+                            else 
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            
+            // Equity Display
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selectedCards.size >= 2) 
+                        MaterialTheme.colorScheme.primaryContainer 
+                    else 
+                        MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (selectedCards.size >= 2) {
+                        Text(
+                            text = "Your Equity",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "68%", // Placeholder - would be calculated
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "vs 1 opponent",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    } else {
+                        Text(
+                            text = "Select 2 cards",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

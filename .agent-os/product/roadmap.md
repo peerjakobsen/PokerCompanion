@@ -42,10 +42,10 @@
 - [x] Improved user flow and card organization
 
 **Equity Calculation Engine (XL - 3+ weeks)**
-- [ ] Monte Carlo simulation implementation
-- [ ] Real-time pot odds calculation
-- [ ] Outs counting and probability display
-- [ ] Equity ring visualization component
+- [x] Monte Carlo simulation implementation
+- [x] Real-time pot odds calculation
+- [x] Outs counting and probability display
+- [x] Equity ring visualization component
 
 **Basic Recommendation System (L - 2 weeks)**
 - [ ] Simple fold/call/raise logic
