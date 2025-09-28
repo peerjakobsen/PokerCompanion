@@ -10,6 +10,7 @@ import com.example.pokercompanion.service.CardValidationService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 @HiltViewModel
@@ -164,6 +165,9 @@ class EnhancedCardInputViewModel @Inject constructor(
                     error = null
                 )
                 println("DEBUG: ViewModel state after setting calculating: isCalculating=${_equityState.value.isCalculating}")
+
+                // Small delay to ensure UI observes the true state
+                delay(50)
 
                 val result = equityRepository.calculateEquity(
                     playerHands = playerHands,
