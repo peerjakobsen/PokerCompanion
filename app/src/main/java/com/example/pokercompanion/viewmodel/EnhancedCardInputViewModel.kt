@@ -140,6 +140,43 @@ class EnhancedCardInputViewModel @Inject constructor(
         }
     }
 
+    fun calculateEquity(
+        playerHands: List<List<com.example.pokercompanion.data.model.Card>>,
+        communityCards: List<com.example.pokercompanion.data.model.Card> = emptyList()
+    ) {
+        viewModelScope.launch {
+            try {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = true,
+                    error = null
+                )
+
+                val result = equityRepository.calculateEquity(
+                    playerHands = playerHands,
+                    communityCards = communityCards,
+                    iterations = equityConfiguration.value.iterations
+                )
+
+                // Add to history
+                historyService.addCalculation(playerHands, communityCards, result)
+                
+                _equityState.value = EquityState(
+                    isCalculating = false,
+                    result = result,
+                    error = null,
+                    lastCalculationTimeMs = result.calculationTimeMs,
+                    cacheHitRate = 0.0,
+                    iterations = result.iterations
+                )
+            } catch (e: Exception) {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = false,
+                    error = ErrorHandler.getErrorMessage(e)
+                )
+            }
+        }
+    }
+
     fun triggerManualCalculation() {
         val state = _uiState.value
         if (state.holeCards.size == 2) {

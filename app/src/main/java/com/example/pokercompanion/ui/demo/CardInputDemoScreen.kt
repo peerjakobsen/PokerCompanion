@@ -25,7 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.pokercompanion.equity.CardConverter
 import com.example.pokercompanion.model.PlayingCard
+import com.example.pokercompanion.viewmodel.EnhancedCardInputViewModel
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
 import com.example.pokercompanion.ui.components.CardSuitRow
@@ -33,12 +38,29 @@ import com.example.pokercompanion.ui.components.RankSelector
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
 
 @Composable
-fun CardInputDemoScreen() {
+fun CardInputDemoScreen(
+    equityViewModel: EnhancedCardInputViewModel = hiltViewModel()
+) {
     var selectedCards by remember { mutableStateOf(emptySet<PlayingCard>()) }
     var showRankSelector by remember { mutableStateOf(false) }
     var currentSuit: Suit? by remember { mutableStateOf(null) }
     var opponentCount by remember { mutableStateOf(1) }
     var stealthMode by remember { mutableStateOf(false) }
+    
+    val equityState by equityViewModel.equityState.collectAsStateWithLifecycle()
+    
+    // Calculate equity when cards or opponent count changes
+    LaunchedEffect(selectedCards, opponentCount) {
+        if (selectedCards.size >= 2) {
+            val cardsList = selectedCards.toList()
+            val holeCards = CardConverter.toEquityCards(cardsList.take(2))
+            val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
+            
+            // Use the repository method that takes opponent count
+            val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
+            equityViewModel.calculateEquity(playerHands, communityCards)
+        }
+    }
     
     Column(
         modifier = Modifier
@@ -159,7 +181,11 @@ fun CardInputDemoScreen() {
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "68%", // Placeholder - would be calculated
+                            text = if (equityState.isCalculating) "..." else {
+                                equityState.result?.playerEquities?.firstOrNull()?.let { equity ->
+                                    "${(equity * 100).toInt()}%"
+                                } ?: "68%"
+                            },
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Bold
