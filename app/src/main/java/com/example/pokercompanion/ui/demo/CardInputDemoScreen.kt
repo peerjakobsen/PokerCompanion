@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pokercompanion.equity.CardConverter
 import com.example.pokercompanion.model.PlayingCard
+import kotlinx.coroutines.delay
 import com.example.pokercompanion.viewmodel.EnhancedCardInputViewModel
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
@@ -69,6 +70,9 @@ fun CardInputDemoScreen(
         if (shouldCalculate) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
+            
+            // Add minimum delay to ensure spinner is visible
+            delay(300)
             
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
@@ -203,7 +207,7 @@ fun CardInputDemoScreen(
                         } else {
                             Text(
                                 text = equityState.result?.playerEquities?.firstOrNull()?.let { equity ->
-                                    "${(equity * 100).toInt()}%"
+                                    "${(equity * 100).coerceAtLeast(0.0).toInt()}%"
                                 } ?: "-%",
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
