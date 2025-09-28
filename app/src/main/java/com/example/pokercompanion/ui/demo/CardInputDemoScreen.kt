@@ -51,8 +51,20 @@ fun CardInputDemoScreen(
     
     // Calculate equity when cards or opponent count changes
     LaunchedEffect(selectedCards, opponentCount) {
-        if (selectedCards.size >= 2) {
-            val cardsList = selectedCards.toList()
+        val cardsList = selectedCards.toList()
+        val holeCardCount = minOf(cardsList.size, 2)
+        val communityCardCount = maxOf(0, cardsList.size - 2)
+        
+        // Only calculate in these scenarios:
+        // 1. Have exactly 2 hole cards (pre-flop)
+        // 2. Have 2 hole cards + 3+ community cards (flop/turn/river)
+        val shouldCalculate = when {
+            holeCardCount == 2 && communityCardCount == 0 -> true  // Pre-flop
+            holeCardCount == 2 && communityCardCount >= 3 -> true  // Flop or later
+            else -> false  // Skip calculations for 3rd and 4th cards
+        }
+        
+        if (shouldCalculate) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
