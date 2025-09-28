@@ -163,6 +163,16 @@ fun CardInputDemoScreen(
             }
         }
         
+        // Configuration Panel (collapsible) - appears right below the button
+        if (showSettings) {
+            ConfigurationPanel(
+                configuration = equityConfiguration,
+                onConfigurationChange = { newConfig ->
+                    equityViewModel.updateEquityConfiguration(newConfig)
+                }
+            )
+        }
+        
         // Status - Hand Cards and Equity Display
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -381,16 +391,6 @@ fun CardInputDemoScreen(
             ),
             color = MaterialTheme.colorScheme.onSurface
         )
-        
-        // Configuration Panel (collapsible)
-        if (showSettings) {
-            ConfigurationPanel(
-                configuration = equityConfiguration,
-                onConfigurationChange = { newConfig ->
-                    equityViewModel.updateEquityConfiguration(newConfig)
-                }
-            )
-        }
         
         // Display all four suits
         Suit.values().forEach { suit ->
