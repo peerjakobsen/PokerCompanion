@@ -243,7 +243,7 @@ fun CardInputDemoScreen(
                             )
                         }
                         Text(
-                            text = "vs $opponentCount opponent${if (opponentCount > 1) "s" else ""}",
+                            text = if (equityConfiguration.useMonteCarloCalculation) "vs $opponentCount opponent${if (opponentCount > 1) "s" else ""} (Monte Carlo)" else "vs $opponentCount opponent${if (opponentCount > 1) "s" else ""} (Simple)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -361,6 +361,7 @@ fun CardInputDemoScreen(
         ConfigurationPanel(
             configuration = equityConfiguration,
             onConfigurationChange = { newConfig ->
+                println("DEBUG: Configuration changed - useMonteCarloCalculation = ${newConfig.useMonteCarloCalculation}")
                 equityViewModel.updateEquityConfiguration(newConfig)
             }
         )

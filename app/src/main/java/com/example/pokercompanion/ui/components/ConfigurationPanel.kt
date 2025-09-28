@@ -57,6 +57,7 @@ fun ConfigurationPanel(
                     Switch(
                         checked = configuration.useMonteCarloCalculation,
                         onCheckedChange = { useMonteCarlo ->
+                            println("DEBUG: Switch clicked - useMonteCarlo = $useMonteCarlo")
                             onConfigurationChange(
                                 configuration.copy(useMonteCarloCalculation = useMonteCarlo)
                             )
