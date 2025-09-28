@@ -95,8 +95,8 @@ fun ConfigurationPanel(
                                 configuration.copy(iterations = iterations.toInt())
                             )
                         },
-                        valueRange = 1000f..50000f,
-                        steps = 48, // 1K steps
+                        valueRange = 100f..10000f,
+                        steps = 98, // 100-step increments
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
