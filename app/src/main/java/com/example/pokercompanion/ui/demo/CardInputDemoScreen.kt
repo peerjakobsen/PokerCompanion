@@ -105,6 +105,9 @@ fun CardInputDemoScreen(
             println("DEBUG: Using Monte Carlo calculation - SETTING isManuallyCalculating = true")
             debugInfo = "Monte Carlo: STARTING calculation"
             
+            // Clear previous result to prevent immediate reset
+            equityViewModel.clearEquityResult()
+            
             // Set manual calculating state immediately for UI
             isManuallyCalculating = true
             

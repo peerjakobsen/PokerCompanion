@@ -237,7 +237,7 @@ class EnhancedCardInputViewModel @Inject constructor(
         }
     }
 
-    private fun clearEquityResult() {
+    fun clearEquityResult() {
         _equityState.value = EquityState()
     }
 }
