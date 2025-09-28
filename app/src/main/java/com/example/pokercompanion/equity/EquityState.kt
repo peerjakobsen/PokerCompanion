@@ -18,5 +18,5 @@ data class EquityConfiguration(
     val enableCaching: Boolean = true,
     val autoCalculate: Boolean = true,
     val debounceDelayMs: Long = 0,  // Remove debounce delay
-    val useMonteCarloCalculation: Boolean = false  // Default to simple estimation
+    val useMonteCarloCalculation: Boolean = true  // Default to Monte Carlo
 )
