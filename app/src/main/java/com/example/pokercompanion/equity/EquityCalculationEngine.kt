@@ -7,7 +7,9 @@ import javax.inject.Singleton
 @Singleton
 class EquityCalculationEngine @Inject constructor(
     private val handEvaluator: PokerHandEvaluator,
-    private val simulator: MonteCarloSimulator
+    private val simulator: MonteCarloSimulator,
+    private val cache: EquityCache = LRUEquityCache(),
+    private val performanceMonitor: PerformanceMonitor = PerformanceMonitor()
 ) {
 
     suspend fun calculateEquity(
@@ -25,6 +27,25 @@ class EquityCalculationEngine @Inject constructor(
         val allCards = playerHands.flatten() + communityCards
         require(allCards.size == allCards.distinct().size) { "Duplicate cards detected" }
         
+        // Check cache first
+        val cacheKey = CacheKeyGenerator.generateKey(playerHands, communityCards, iterations)
+        cache.get(cacheKey)?.let { cachedResult ->
+            performanceMonitor.recordMetric(
+                PerformanceMetrics(
+                    calculationTimeMs = 0,
+                    iterations = cachedResult.iterations,
+                    playerCount = playerHands.size,
+                    cacheHit = true
+                )
+            )
+            return cachedResult
+        }
+        
+        // Early termination for obvious outcomes
+        if (isObviousOutcome(playerHands, communityCards)) {
+            return calculateObviousOutcome(playerHands, communityCards)
+        }
+        
         // Optimize iterations based on player count for performance
         val optimizedIterations = when (playerHands.size) {
             2 -> minOf(iterations, 10000)
@@ -32,12 +53,29 @@ class EquityCalculationEngine @Inject constructor(
             else -> minOf(iterations, 5000)
         }
         
-        return simulator.simulateEquity(
+        val startTime = System.currentTimeMillis()
+        val result = simulator.simulateEquity(
             playerHands = playerHands,
             communityCards = communityCards,
             iterations = optimizedIterations,
             handEvaluator = handEvaluator
         )
+        val calculationTime = System.currentTimeMillis() - startTime
+        
+        // Cache result
+        cache.put(cacheKey, result)
+        
+        // Record performance metrics
+        performanceMonitor.recordMetric(
+            PerformanceMetrics(
+                calculationTimeMs = calculationTime,
+                iterations = result.iterations,
+                playerCount = playerHands.size,
+                cacheHit = false
+            )
+        )
+        
+        return result
     }
 
     suspend fun calculateEquityForHoleCards(
@@ -50,11 +88,37 @@ class EquityCalculationEngine @Inject constructor(
         require(opponentCount in 1..8) { "Opponent count must be 1-8" }
         
         val playerHands = listOf(holeCards) + List(opponentCount) { emptyList<Card>() }
+        return calculateEquity(playerHands, communityCards, iterations)
+    }
+    
+    private fun isObviousOutcome(playerHands: List<List<Card>>, communityCards: List<Card>): Boolean {
+        // Check if all cards are known (no simulation needed)
+        val communityCardsNeeded = 5 - communityCards.size
+        val playerCardsNeeded = playerHands.map { 2 - it.size }
+        return communityCardsNeeded == 0 && playerCardsNeeded.all { it == 0 }
+    }
+    
+    private suspend fun calculateObviousOutcome(playerHands: List<List<Card>>, communityCards: List<Card>): EquityResult {
+        val handResults = playerHands.map { playerHand ->
+            handEvaluator.evaluateHand(playerHand + communityCards)
+        }
         
-        return calculateEquity(
-            playerHands = playerHands,
-            communityCards = communityCards,
-            iterations = iterations
+        val maxStrength = handResults.maxOf { it.strength }
+        val winners = handResults.mapIndexedNotNull { index, result ->
+            if (result.strength == maxStrength) index else null
+        }
+        
+        val playerEquities = DoubleArray(playerHands.size) { 0.0 }
+        winners.forEach { playerEquities[it] = 1.0 / winners.size }
+        
+        return EquityResult(
+            playerEquities = playerEquities.toList(),
+            iterations = 1,
+            calculationTimeMs = 0
         )
     }
+    
+    fun getPerformanceMetrics(): PerformanceMonitor = performanceMonitor
+    fun clearCache() = cache.clear()
+    fun getCacheSize(): Int = cache.size()
 }

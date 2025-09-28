@@ -1,7 +1,6 @@
 package com.example.pokercompanion.di
 
-import com.example.pokercompanion.equity.MonteCarloSimulator
-import com.example.pokercompanion.equity.PokerHandEvaluator
+import com.example.pokercompanion.equity.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,13 +13,26 @@ object EquityModule {
 
     @Provides
     @Singleton
-    fun providePokerHandEvaluator(): PokerHandEvaluator {
-        return PokerHandEvaluator()
-    }
+    fun providePokerHandEvaluator(): PokerHandEvaluator = PokerHandEvaluator()
 
     @Provides
     @Singleton
-    fun provideMonteCarloSimulator(): MonteCarloSimulator {
-        return MonteCarloSimulator()
-    }
+    fun provideMonteCarloSimulator(): MonteCarloSimulator = MonteCarloSimulator()
+
+    @Provides
+    @Singleton
+    fun provideEquityCache(): EquityCache = LRUEquityCache()
+
+    @Provides
+    @Singleton
+    fun providePerformanceMonitor(): PerformanceMonitor = PerformanceMonitor()
+
+    @Provides
+    @Singleton
+    fun provideEquityCalculationEngine(
+        handEvaluator: PokerHandEvaluator,
+        simulator: MonteCarloSimulator,
+        cache: EquityCache,
+        performanceMonitor: PerformanceMonitor
+    ): EquityCalculationEngine = EquityCalculationEngine(handEvaluator, simulator, cache, performanceMonitor)
 }

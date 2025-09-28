@@ -29,24 +29,24 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 2: Performance Optimization and Caching
 **Objective:** Implement caching mechanisms and performance optimizations to achieve sub-200ms calculation times
 
-- [ ] 2.1 Write unit tests for EquityCache and performance benchmarks
-- [ ] 2.2 Create EquityCache for common scenarios
-  - [ ] 2.2.1 Implement LRU cache for frequent calculations
-  - [ ] 2.2.2 Add cache key generation for hand scenarios
-  - [ ] 2.2.3 Create cache invalidation strategies
-- [ ] 2.3 Implement calculation performance optimizations
-  - [ ] 2.3.1 Add parallel processing for multi-core devices
-  - [ ] 2.3.2 Optimize card evaluation algorithms
-  - [ ] 2.3.3 Implement early termination for obvious outcomes
-- [ ] 2.4 Add performance monitoring and benchmarking
-  - [ ] 2.4.1 Create performance measurement utilities
-  - [ ] 2.4.2 Add calculation timing metrics
-  - [ ] 2.4.3 Implement performance regression tests
-- [ ] 2.5 Memory optimization for mobile constraints
-  - [ ] 2.5.1 Minimize object allocation during calculations
-  - [ ] 2.5.2 Implement efficient data structures
-  - [ ] 2.5.3 Add memory usage monitoring
-- [ ] 2.6 Verify performance targets with integration tests
+- [x] 2.1 Write unit tests for EquityCache and performance benchmarks
+- [x] 2.2 Create EquityCache for common scenarios
+  - [x] 2.2.1 Implement LRU cache for frequent calculations
+  - [x] 2.2.2 Add cache key generation for hand scenarios
+  - [x] 2.2.3 Create cache invalidation strategies
+- [x] 2.3 Implement calculation performance optimizations
+  - [x] 2.3.1 Add parallel processing for multi-core devices
+  - [x] 2.3.2 Optimize card evaluation algorithms
+  - [x] 2.3.3 Implement early termination for obvious outcomes
+- [x] 2.4 Add performance monitoring and benchmarking
+  - [x] 2.4.1 Create performance measurement utilities
+  - [x] 2.4.2 Add calculation timing metrics
+  - [x] 2.4.3 Implement performance regression tests
+- [x] 2.5 Memory optimization for mobile constraints
+  - [x] 2.5.1 Minimize object allocation during calculations
+  - [x] 2.5.2 Implement efficient data structures
+  - [x] 2.5.3 Add memory usage monitoring
+- [x] 2.6 Verify performance targets with integration tests
 
 ### Task 3: ViewModel and State Management Integration
 **Objective:** Create ViewModel architecture to integrate equity calculations with the card input system
