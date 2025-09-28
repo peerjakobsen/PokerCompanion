@@ -1,0 +1,186 @@
+package com.example.pokercompanion.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pokercompanion.equity.*
+import com.example.pokercompanion.model.PlayingCard
+import com.example.pokercompanion.service.CardValidationService
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EnhancedCardInputViewModel @Inject constructor(
+    private val equityEngine: EquityCalculationEngine,
+    private val configRepository: EquityConfigurationRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(CardInputState())
+    val uiState: StateFlow<CardInputState> = _uiState.asStateFlow()
+
+    private val validationService = CardValidationService()
+
+    // Create embedded equity functionality
+    private val _equityState = MutableStateFlow(EquityState())
+    val equityState: StateFlow<EquityState> = _equityState.asStateFlow()
+
+    val equityConfiguration: StateFlow<EquityConfiguration> = configRepository.configurationFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = EquityConfiguration()
+        )
+
+    init {
+        // Observe card changes and trigger equity calculations
+        viewModelScope.launch {
+            combine(uiState, equityConfiguration) { state, config ->
+                Pair(state, config)
+            }.collect { (state, config) ->
+                if (state.holeCards.isNotEmpty() && config.autoCalculate) {
+                    val holeCards = CardConverter.toEquityCards(state.holeCards)
+                    val communityCards = CardConverter.toEquityCards(state.communityCards)
+                    
+                    if (holeCards.size == 2) {
+                        calculateEquityForHoleCards(holeCards, communityCards, 1)
+                    }
+                }
+            }
+        }
+    }
+
+    fun selectCard(card: PlayingCard, cardType: CardType) {
+        val currentState = _uiState.value
+        
+        val validationResult = validationService.validateCardSelection(
+            card = card,
+            cardType = cardType,
+            currentHoleCards = currentState.holeCards,
+            currentCommunityCards = currentState.communityCards
+        )
+        
+        if (!validationResult.isValid) {
+            _uiState.value = currentState.copy(
+                hasValidationError = true,
+                validationMessage = validationResult.errorMessage,
+                validationErrorType = validationResult.errorType
+            )
+            return
+        }
+        
+        when (cardType) {
+            CardType.HOLE -> {
+                _uiState.value = currentState.copy(
+                    holeCards = currentState.holeCards + card,
+                    hasValidationError = false,
+                    validationMessage = null,
+                    validationErrorType = null
+                )
+            }
+            CardType.COMMUNITY -> {
+                _uiState.value = currentState.copy(
+                    communityCards = currentState.communityCards + card,
+                    hasValidationError = false,
+                    validationMessage = null,
+                    validationErrorType = null
+                )
+            }
+        }
+    }
+
+    fun deselectCard(card: PlayingCard) {
+        val currentState = _uiState.value
+        _uiState.value = currentState.copy(
+            holeCards = currentState.holeCards.filter { it != card },
+            communityCards = currentState.communityCards.filter { it != card },
+            hasValidationError = false,
+            validationMessage = null,
+            validationErrorType = null
+        )
+    }
+
+    fun clearHoleCards() {
+        val currentState = _uiState.value
+        _uiState.value = currentState.copy(
+            holeCards = emptyList(),
+            hasValidationError = false,
+            validationMessage = null,
+            validationErrorType = null
+        )
+        clearEquityResult()
+    }
+
+    fun clearCommunityCards() {
+        val currentState = _uiState.value
+        _uiState.value = currentState.copy(
+            communityCards = emptyList(),
+            hasValidationError = false,
+            validationMessage = null,
+            validationErrorType = null
+        )
+    }
+
+    fun resetAll() {
+        _uiState.value = CardInputState()
+        clearEquityResult()
+    }
+
+    fun updateEquityConfiguration(config: EquityConfiguration) {
+        viewModelScope.launch {
+            configRepository.updateConfiguration(config)
+        }
+    }
+
+    fun triggerManualCalculation() {
+        val state = _uiState.value
+        if (state.holeCards.size == 2) {
+            val holeCards = CardConverter.toEquityCards(state.holeCards)
+            val communityCards = CardConverter.toEquityCards(state.communityCards)
+            
+            calculateEquityForHoleCards(holeCards, communityCards, 1)
+        }
+    }
+
+    private fun calculateEquityForHoleCards(
+        holeCards: List<com.example.pokercompanion.data.model.Card>,
+        communityCards: List<com.example.pokercompanion.data.model.Card>,
+        opponentCount: Int
+    ) {
+        viewModelScope.launch {
+            try {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = true,
+                    error = null
+                )
+
+                val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
+                val result = equityEngine.calculateEquity(
+                    playerHands = playerHands,
+                    communityCards = communityCards,
+                    iterations = equityConfiguration.value.iterations
+                )
+
+                val performanceMetrics = equityEngine.getPerformanceMetrics()
+                
+                _equityState.value = EquityState(
+                    isCalculating = false,
+                    result = result,
+                    error = null,
+                    lastCalculationTimeMs = result.calculationTimeMs,
+                    cacheHitRate = performanceMetrics.getCacheHitRate(),
+                    iterations = result.iterations
+                )
+            } catch (e: Exception) {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = false,
+                    error = e.message ?: "Calculation failed"
+                )
+            }
+        }
+    }
+
+    private fun clearEquityResult() {
+        _equityState.value = EquityState()
+    }
+}

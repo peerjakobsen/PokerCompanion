@@ -51,24 +51,24 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 3: ViewModel and State Management Integration
 **Objective:** Create ViewModel architecture to integrate equity calculations with the card input system
 
-- [ ] 3.1 Write unit tests for EquityViewModel state management
-- [ ] 3.2 Create EquityViewModel with StateFlow integration
-  - [ ] 3.2.1 Define EquityState data class with calculation results
-  - [ ] 3.2.2 Implement StateFlow for reactive equity updates
-  - [ ] 3.2.3 Add methods for triggering calculations from card input
-- [ ] 3.3 Integrate with existing CardInputViewModel
-  - [ ] 3.3.1 Add observer pattern for card selection changes
-  - [ ] 3.3.2 Implement automatic equity recalculation
-  - [ ] 3.3.3 Handle calculation loading and error states
-- [ ] 3.4 Implement calculation configuration management
-  - [ ] 3.4.1 Add user preferences for simulation precision
-  - [ ] 3.4.2 Create configuration persistence with DataStore
-  - [ ] 3.4.3 Implement dynamic precision based on device performance
-- [ ] 3.5 Add calculation cancellation and queuing
-  - [ ] 3.5.1 Implement coroutine-based calculation cancellation
-  - [ ] 3.5.2 Add calculation queue management for rapid input changes
-  - [ ] 3.5.3 Create debouncing for frequent card selection updates
-- [ ] 3.6 Verify ViewModel integration with unit and UI tests
+- [x] 3.1 Write unit tests for EquityViewModel state management
+- [x] 3.2 Create EquityViewModel with StateFlow integration
+  - [x] 3.2.1 Define EquityState data class with calculation results
+  - [x] 3.2.2 Implement StateFlow for reactive equity updates
+  - [x] 3.2.3 Add methods for triggering calculations from card input
+- [x] 3.3 Integrate with existing CardInputViewModel
+  - [x] 3.3.1 Add observer pattern for card selection changes
+  - [x] 3.3.2 Implement automatic equity recalculation
+  - [x] 3.3.3 Handle calculation loading and error states
+- [x] 3.4 Implement calculation configuration management
+  - [x] 3.4.1 Add user preferences for simulation precision
+  - [x] 3.4.2 Create configuration persistence with DataStore
+  - [x] 3.4.3 Implement dynamic precision based on device performance
+- [x] 3.5 Add calculation cancellation and queuing
+  - [x] 3.5.1 Implement coroutine-based calculation cancellation
+  - [x] 3.5.2 Add calculation queue management for rapid input changes
+  - [x] 3.5.3 Create debouncing for frequent card selection updates
+- [x] 3.6 Verify ViewModel integration with unit and UI tests
 
 ### Task 4: Repository Pattern and Data Persistence
 **Objective:** Implement repository pattern for equity calculations with caching and persistence

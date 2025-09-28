@@ -1,0 +1,142 @@
+package com.example.pokercompanion.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pokercompanion.data.model.Card
+import com.example.pokercompanion.equity.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EquityViewModel @Inject constructor(
+    private val equityEngine: EquityCalculationEngine,
+    private val configRepository: EquityConfigurationRepository
+) : ViewModel() {
+
+    private val _equityState = MutableStateFlow(EquityState())
+    val equityState: StateFlow<EquityState> = _equityState.asStateFlow()
+
+    val configuration: StateFlow<EquityConfiguration> = configRepository.configurationFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = EquityConfiguration()
+        )
+
+    private var calculationJob: Job? = null
+    private var debounceJob: Job? = null
+
+    fun calculateEquity(
+        playerHands: List<List<Card>>,
+        communityCards: List<Card> = emptyList()
+    ) {
+        if (playerHands.isEmpty() || playerHands.all { it.isEmpty() }) {
+            clearResult()
+            return
+        }
+
+        val config = configuration.value
+        if (config.autoCalculate) {
+            debounceCalculation(playerHands, communityCards, config)
+        } else {
+            performCalculation(playerHands, communityCards, config)
+        }
+    }
+
+    fun calculateEquityForHoleCards(
+        holeCards: List<Card>,
+        communityCards: List<Card> = emptyList(),
+        opponentCount: Int = 1
+    ) {
+        if (holeCards.size != 2) {
+            clearResult()
+            return
+        }
+
+        val playerHands = listOf(holeCards) + List(opponentCount) { emptyList<Card>() }
+        calculateEquity(playerHands, communityCards)
+    }
+
+    fun updateConfiguration(newConfig: EquityConfiguration) {
+        viewModelScope.launch {
+            configRepository.updateConfiguration(newConfig)
+        }
+    }
+
+    fun updateIterations(iterations: Int) {
+        viewModelScope.launch {
+            configRepository.updateIterations(iterations)
+        }
+    }
+
+    fun updateAutoCalculate(autoCalculate: Boolean) {
+        viewModelScope.launch {
+            configRepository.updateAutoCalculate(autoCalculate)
+        }
+    }
+
+    fun cancelCalculation() {
+        calculationJob?.cancel()
+        debounceJob?.cancel()
+        _equityState.value = _equityState.value.copy(isCalculating = false)
+    }
+
+    fun clearResult() {
+        cancelCalculation()
+        _equityState.value = EquityState()
+    }
+
+    private fun debounceCalculation(
+        playerHands: List<List<Card>>,
+        communityCards: List<Card>,
+        config: EquityConfiguration
+    ) {
+        debounceJob?.cancel()
+        debounceJob = viewModelScope.launch {
+            delay(config.debounceDelayMs)
+            performCalculation(playerHands, communityCards, config)
+        }
+    }
+
+    private fun performCalculation(
+        playerHands: List<List<Card>>,
+        communityCards: List<Card>,
+        config: EquityConfiguration
+    ) {
+        calculationJob?.cancel()
+        calculationJob = viewModelScope.launch {
+            try {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = true,
+                    error = null
+                )
+
+                val result = equityEngine.calculateEquity(
+                    playerHands = playerHands,
+                    communityCards = communityCards,
+                    iterations = config.iterations
+                )
+
+                val performanceMetrics = equityEngine.getPerformanceMetrics()
+                
+                _equityState.value = EquityState(
+                    isCalculating = false,
+                    result = result,
+                    error = null,
+                    lastCalculationTimeMs = result.calculationTimeMs,
+                    cacheHitRate = performanceMetrics.getCacheHitRate(),
+                    iterations = result.iterations
+                )
+            } catch (e: Exception) {
+                _equityState.value = _equityState.value.copy(
+                    isCalculating = false,
+                    error = e.message ?: "Calculation failed"
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,21 @@
+package com.example.pokercompanion.equity
+
+data class EquityState(
+    val isCalculating: Boolean = false,
+    val result: EquityResult? = null,
+    val error: String? = null,
+    val lastCalculationTimeMs: Long = 0,
+    val cacheHitRate: Double = 0.0,
+    val iterations: Int = 0
+) {
+    val hasResult: Boolean get() = result != null
+    val hasError: Boolean get() = error != null
+    val isIdle: Boolean get() = !isCalculating && !hasError
+}
+
+data class EquityConfiguration(
+    val iterations: Int = 10000,
+    val enableCaching: Boolean = true,
+    val autoCalculate: Boolean = true,
+    val debounceDelayMs: Long = 300
+)
