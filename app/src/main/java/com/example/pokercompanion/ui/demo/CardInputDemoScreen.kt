@@ -52,6 +52,7 @@ fun CardInputDemoScreen(
     var stealthMode by remember { mutableStateOf(false) }
     
     var isManuallyCalculating by remember { mutableStateOf(false) }
+    var forceSpinner by remember { mutableStateOf(false) }
     
     val equityState by equityViewModel.equityState.collectAsStateWithLifecycle()
     val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
@@ -220,7 +221,10 @@ fun CardInputDemoScreen(
                         
                         if (equityConfiguration.useMonteCarloCalculation) {
                             // Monte Carlo mode - show spinner during calculation, then result
-                            if (isManuallyCalculating || equityState.isCalculating) {
+                            val shouldShowSpinner = forceSpinner || isManuallyCalculating || equityState.isCalculating
+                            println("DEBUG: shouldShowSpinner = $shouldShowSpinner (force=$forceSpinner, manual=$isManuallyCalculating, state=${equityState.isCalculating})")
+                            
+                            if (shouldShowSpinner) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(48.dp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -383,6 +387,16 @@ fun CardInputDemoScreen(
                 equityViewModel.updateEquityConfiguration(newConfig)
             }
         )
+        
+        // DEBUG: Test button to force spinner
+        Button(
+            onClick = { 
+                forceSpinner = !forceSpinner
+                println("DEBUG: Force spinner = $forceSpinner")
+            }
+        ) {
+            Text("DEBUG: Toggle Spinner (${if (forceSpinner) "ON" else "OFF"})")
+        }
         
         // Display all four suits
         Suit.values().forEach { suit ->
