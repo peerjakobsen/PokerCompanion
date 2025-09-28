@@ -23,15 +23,17 @@ class EquityConfigurationRepository @Inject constructor(
         val ENABLE_CACHING = booleanPreferencesKey("enable_caching")
         val AUTO_CALCULATE = booleanPreferencesKey("auto_calculate")
         val DEBOUNCE_DELAY_MS = longPreferencesKey("debounce_delay_ms")
+        val USE_MONTE_CARLO = booleanPreferencesKey("use_monte_carlo_calculation")
     }
 
     val configurationFlow: Flow<EquityConfiguration> = context.equityConfigDataStore.data
         .map { preferences ->
             EquityConfiguration(
-                iterations = preferences[PreferencesKeys.ITERATIONS] ?: 10000,
+                iterations = preferences[PreferencesKeys.ITERATIONS] ?: 100,  // Match EquityConfiguration default
                 enableCaching = preferences[PreferencesKeys.ENABLE_CACHING] ?: true,
                 autoCalculate = preferences[PreferencesKeys.AUTO_CALCULATE] ?: true,
-                debounceDelayMs = preferences[PreferencesKeys.DEBOUNCE_DELAY_MS] ?: 300L
+                debounceDelayMs = preferences[PreferencesKeys.DEBOUNCE_DELAY_MS] ?: 0L,  // Match EquityConfiguration default
+                useMonteCarloCalculation = preferences[PreferencesKeys.USE_MONTE_CARLO] ?: true  // Match EquityConfiguration default
             )
         }
 
@@ -41,6 +43,7 @@ class EquityConfigurationRepository @Inject constructor(
             preferences[PreferencesKeys.ENABLE_CACHING] = configuration.enableCaching
             preferences[PreferencesKeys.AUTO_CALCULATE] = configuration.autoCalculate
             preferences[PreferencesKeys.DEBOUNCE_DELAY_MS] = configuration.debounceDelayMs
+            preferences[PreferencesKeys.USE_MONTE_CARLO] = configuration.useMonteCarloCalculation
         }
     }
 
