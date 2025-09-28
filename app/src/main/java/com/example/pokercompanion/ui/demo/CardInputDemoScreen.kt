@@ -75,6 +75,9 @@ fun CardInputDemoScreen(
             
             println("DEBUG: Using Monte Carlo calculation")
             
+            // Set calculating state immediately for spinner
+            equityViewModel.setCalculatingState(true)
+            
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
             equityViewModel.calculateEquity(playerHands, communityCards)

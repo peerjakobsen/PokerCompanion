@@ -131,6 +131,10 @@ class EnhancedCardInputViewModel @Inject constructor(
         clearEquityResult()
     }
 
+    fun setCalculatingState(isCalculating: Boolean) {
+        _equityState.value = _equityState.value.copy(isCalculating = isCalculating)
+    }
+
     fun updateEquityConfiguration(config: EquityConfiguration) {
         viewModelScope.launch {
             try {
