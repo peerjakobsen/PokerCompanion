@@ -53,6 +53,7 @@ fun CardInputDemoScreen(
     var opponentCount by remember { mutableStateOf(1) }
     var stealthMode by remember { mutableStateOf(false) }
     
+    var debugInfo by remember { mutableStateOf("Debug: Ready") }
     var isManuallyCalculating by remember { mutableStateOf(false) }
     var forceSpinner by remember { mutableStateOf(false) }
     
@@ -83,6 +84,7 @@ fun CardInputDemoScreen(
         val communityCardCount = maxOf(0, cardsList.size - 2)
         
         println("DEBUG: LaunchedEffect triggered - cards=${cardsList.size}, opponents=$opponentCount, monteCarlo=${equityConfiguration.useMonteCarloCalculation}")
+        debugInfo = "Cards: ${cardsList.size}, MC: ${equityConfiguration.useMonteCarloCalculation}"
         
         // Only calculate in these scenarios:
         // 1. Have exactly 2 hole cards (pre-flop)
@@ -94,12 +96,14 @@ fun CardInputDemoScreen(
         }
         
         println("DEBUG: shouldCalculate = $shouldCalculate (holeCards=$holeCardCount, communityCards=$communityCardCount)")
+        debugInfo = "Should calc: $shouldCalculate (H:$holeCardCount, C:$communityCardCount)"
         
         if (shouldCalculate && equityConfiguration.useMonteCarloCalculation) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
             println("DEBUG: Using Monte Carlo calculation - SETTING isManuallyCalculating = true")
+            debugInfo = "Monte Carlo: STARTING calculation"
             
             // Set manual calculating state immediately for UI
             isManuallyCalculating = true
@@ -113,6 +117,7 @@ fun CardInputDemoScreen(
         } else {
             // Reset manual calculating state for simple mode
             println("DEBUG: Not using Monte Carlo or shouldCalculate=false - SETTING isManuallyCalculating = false")
+            debugInfo = "Simple mode or no calc needed"
             isManuallyCalculating = false
         }
     }
@@ -419,6 +424,19 @@ fun CardInputDemoScreen(
         ) {
             Text("DEBUG: Toggle Spinner (${if (forceSpinner) "ON" else "OFF"})")
         }
+        
+        // DEBUG: Show debug info on screen
+        Text(
+            text = "DEBUG: $debugInfo",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Red
+        )
+        
+        Text(
+            text = "Manual Calc: $isManuallyCalculating, Force: $forceSpinner",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Red
+        )
         
         // Display all four suits
         Suit.values().forEach { suit ->
