@@ -51,8 +51,17 @@ fun CardInputDemoScreen(
     var opponentCount by remember { mutableStateOf(1) }
     var stealthMode by remember { mutableStateOf(false) }
     
+    var isManuallyCalculating by remember { mutableStateOf(false) }
+    
     val equityState by equityViewModel.equityState.collectAsStateWithLifecycle()
     val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
+    
+    // Reset manual calculating state when calculation completes
+    LaunchedEffect(equityState.result, equityState.error) {
+        if (equityState.result != null || equityState.error != null) {
+            isManuallyCalculating = false
+        }
+    }
     
     // Calculate equity when cards or opponent count changes
     LaunchedEffect(selectedCards, opponentCount, equityConfiguration.useMonteCarloCalculation) {
@@ -75,12 +84,18 @@ fun CardInputDemoScreen(
             
             println("DEBUG: Using Monte Carlo calculation")
             
+            // Set manual calculating state immediately for UI
+            isManuallyCalculating = true
+            
             // Set calculating state immediately for spinner
             equityViewModel.setCalculatingState(true)
             
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
             equityViewModel.calculateEquity(playerHands, communityCards)
+        } else {
+            // Reset manual calculating state for simple mode
+            isManuallyCalculating = false
         }
     }
     
@@ -205,7 +220,7 @@ fun CardInputDemoScreen(
                         
                         if (equityConfiguration.useMonteCarloCalculation) {
                             // Monte Carlo mode - show spinner during calculation, then result
-                            if (equityState.isCalculating) {
+                            if (isManuallyCalculating || equityState.isCalculating) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(48.dp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
