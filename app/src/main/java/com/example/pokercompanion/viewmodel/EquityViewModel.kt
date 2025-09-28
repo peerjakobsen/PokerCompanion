@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pokercompanion.data.model.Card
 import com.example.pokercompanion.equity.*
+import com.example.pokercompanion.repository.EquityRepository
+import com.example.pokercompanion.service.CalculationHistoryService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -13,18 +15,25 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EquityViewModel @Inject constructor(
-    private val equityEngine: EquityCalculationEngine,
-    private val configRepository: EquityConfigurationRepository
+    private val equityRepository: EquityRepository,
+    private val historyService: CalculationHistoryService
 ) : ViewModel() {
 
     private val _equityState = MutableStateFlow(EquityState())
     val equityState: StateFlow<EquityState> = _equityState.asStateFlow()
 
-    val configuration: StateFlow<EquityConfiguration> = configRepository.configurationFlow
+    val configuration: StateFlow<EquityConfiguration> = equityRepository.getConfiguration()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = EquityConfiguration()
+        )
+
+    val calculationHistory = historyService.history
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
         )
 
     private var calculationJob: Job? = null
@@ -63,19 +72,13 @@ class EquityViewModel @Inject constructor(
 
     fun updateConfiguration(newConfig: EquityConfiguration) {
         viewModelScope.launch {
-            configRepository.updateConfiguration(newConfig)
-        }
-    }
-
-    fun updateIterations(iterations: Int) {
-        viewModelScope.launch {
-            configRepository.updateIterations(iterations)
-        }
-    }
-
-    fun updateAutoCalculate(autoCalculate: Boolean) {
-        viewModelScope.launch {
-            configRepository.updateAutoCalculate(autoCalculate)
+            try {
+                equityRepository.updateConfiguration(newConfig)
+            } catch (e: Exception) {
+                _equityState.value = _equityState.value.copy(
+                    error = ErrorHandler.getErrorMessage(e)
+                )
+            }
         }
     }
 
@@ -88,6 +91,16 @@ class EquityViewModel @Inject constructor(
     fun clearResult() {
         cancelCalculation()
         _equityState.value = EquityState()
+    }
+
+    fun clearCache() {
+        viewModelScope.launch {
+            equityRepository.clearCache()
+        }
+    }
+
+    fun clearHistory() {
+        historyService.clearHistory()
     }
 
     private fun debounceCalculation(
@@ -115,26 +128,27 @@ class EquityViewModel @Inject constructor(
                     error = null
                 )
 
-                val result = equityEngine.calculateEquity(
+                val result = equityRepository.calculateEquity(
                     playerHands = playerHands,
                     communityCards = communityCards,
                     iterations = config.iterations
                 )
 
-                val performanceMetrics = equityEngine.getPerformanceMetrics()
+                // Add to history
+                historyService.addCalculation(playerHands, communityCards, result)
                 
                 _equityState.value = EquityState(
                     isCalculating = false,
                     result = result,
                     error = null,
                     lastCalculationTimeMs = result.calculationTimeMs,
-                    cacheHitRate = performanceMetrics.getCacheHitRate(),
+                    cacheHitRate = 0.0, // Repository doesn't expose performance metrics
                     iterations = result.iterations
                 )
             } catch (e: Exception) {
                 _equityState.value = _equityState.value.copy(
                     isCalculating = false,
-                    error = e.message ?: "Calculation failed"
+                    error = ErrorHandler.getErrorMessage(e)
                 )
             }
         }

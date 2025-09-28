@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pokercompanion.equity.*
 import com.example.pokercompanion.model.PlayingCard
+import com.example.pokercompanion.repository.EquityRepository
+import com.example.pokercompanion.service.CalculationHistoryService
 import com.example.pokercompanion.service.CardValidationService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -12,8 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EnhancedCardInputViewModel @Inject constructor(
-    private val equityEngine: EquityCalculationEngine,
-    private val configRepository: EquityConfigurationRepository
+    private val equityRepository: EquityRepository,
+    private val historyService: CalculationHistoryService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CardInputState())
@@ -25,7 +27,7 @@ class EnhancedCardInputViewModel @Inject constructor(
     private val _equityState = MutableStateFlow(EquityState())
     val equityState: StateFlow<EquityState> = _equityState.asStateFlow()
 
-    val equityConfiguration: StateFlow<EquityConfiguration> = configRepository.configurationFlow
+    val equityConfiguration: StateFlow<EquityConfiguration> = equityRepository.getConfiguration()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -128,7 +130,13 @@ class EnhancedCardInputViewModel @Inject constructor(
 
     fun updateEquityConfiguration(config: EquityConfiguration) {
         viewModelScope.launch {
-            configRepository.updateConfiguration(config)
+            try {
+                equityRepository.updateConfiguration(config)
+            } catch (e: Exception) {
+                _equityState.value = _equityState.value.copy(
+                    error = ErrorHandler.getErrorMessage(e)
+                )
+            }
         }
     }
 
@@ -154,27 +162,29 @@ class EnhancedCardInputViewModel @Inject constructor(
                     error = null
                 )
 
-                val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
-                val result = equityEngine.calculateEquity(
-                    playerHands = playerHands,
+                val result = equityRepository.calculateEquityForHoleCards(
+                    holeCards = holeCards,
                     communityCards = communityCards,
+                    opponentCount = opponentCount,
                     iterations = equityConfiguration.value.iterations
                 )
 
-                val performanceMetrics = equityEngine.getPerformanceMetrics()
+                // Add to history
+                val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
+                historyService.addCalculation(playerHands, communityCards, result)
                 
                 _equityState.value = EquityState(
                     isCalculating = false,
                     result = result,
                     error = null,
                     lastCalculationTimeMs = result.calculationTimeMs,
-                    cacheHitRate = performanceMetrics.getCacheHitRate(),
+                    cacheHitRate = 0.0,
                     iterations = result.iterations
                 )
             } catch (e: Exception) {
                 _equityState.value = _equityState.value.copy(
                     isCalculating = false,
-                    error = e.message ?: "Calculation failed"
+                    error = ErrorHandler.getErrorMessage(e)
                 )
             }
         }

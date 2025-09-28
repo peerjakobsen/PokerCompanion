@@ -2,6 +2,10 @@ package com.example.pokercompanion.di
 
 import android.content.Context
 import com.example.pokercompanion.equity.*
+import com.example.pokercompanion.repository.EquityRepository
+import com.example.pokercompanion.repository.EquityRepositoryImpl
+import com.example.pokercompanion.service.CalculationHistoryService
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,4 +47,19 @@ object EquityModule {
     fun provideEquityConfigurationRepository(
         @ApplicationContext context: Context
     ): EquityConfigurationRepository = EquityConfigurationRepository(context)
+
+    @Provides
+    @Singleton
+    fun provideCalculationHistoryService(): CalculationHistoryService = CalculationHistoryService()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class EquityBindingModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindEquityRepository(
+        equityRepositoryImpl: EquityRepositoryImpl
+    ): EquityRepository
 }

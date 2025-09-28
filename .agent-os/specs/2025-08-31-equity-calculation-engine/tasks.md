@@ -73,24 +73,24 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 4: Repository Pattern and Data Persistence
 **Objective:** Implement repository pattern for equity calculations with caching and persistence
 
-- [ ] 4.1 Write unit tests for EquityRepository and related services
-- [ ] 4.2 Create EquityRepository interface and implementation
-  - [ ] 4.2.1 Define repository contract for equity operations
-  - [ ] 4.2.2 Implement local calculation result caching
-  - [ ] 4.2.3 Add configuration persistence and retrieval
-- [ ] 4.3 Implement CalculationHistoryService
-  - [ ] 4.3.1 Create data classes for calculation history
-  - [ ] 4.3.2 Add local storage for recent calculations
-  - [ ] 4.3.3 Implement history cleanup and size management
-- [ ] 4.4 Add dependency injection configuration
-  - [ ] 4.4.1 Configure Hilt modules for calculation engine
-  - [ ] 4.4.2 Inject dependencies into ViewModels
-  - [ ] 4.4.3 Set up proper scoping for singleton services
-- [ ] 4.5 Implement comprehensive error handling
-  - [ ] 4.5.1 Add error recovery for failed calculations
-  - [ ] 4.5.2 Create user-friendly error messages
-  - [ ] 4.5.3 Implement logging and crash reporting
-- [ ] 4.6 Verify repository layer with integration tests
+- [x] 4.1 Write unit tests for EquityRepository and related services
+- [x] 4.2 Create EquityRepository interface and implementation
+  - [x] 4.2.1 Define repository contract for equity operations
+  - [x] 4.2.2 Implement local calculation result caching
+  - [x] 4.2.3 Add configuration persistence and retrieval
+- [x] 4.3 Implement CalculationHistoryService
+  - [x] 4.3.1 Create data classes for calculation history
+  - [x] 4.3.2 Add local storage for recent calculations
+  - [x] 4.3.3 Implement history cleanup and size management
+- [x] 4.4 Add dependency injection configuration
+  - [x] 4.4.1 Configure Hilt modules for calculation engine
+  - [x] 4.4.2 Inject dependencies into ViewModels
+  - [x] 4.4.3 Set up proper scoping for singleton services
+- [x] 4.5 Implement comprehensive error handling
+  - [x] 4.5.1 Add error recovery for failed calculations
+  - [x] 4.5.2 Create user-friendly error messages
+  - [x] 4.5.3 Implement logging and crash reporting
+- [x] 4.6 Verify repository layer with integration tests
 
 ### Task 5: UI Components and Visualization
 **Objective:** Create Compose UI components to display equity calculations and integrate with existing card input system
