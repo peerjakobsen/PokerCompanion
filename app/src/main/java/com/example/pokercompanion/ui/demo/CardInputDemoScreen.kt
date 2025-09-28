@@ -1,5 +1,6 @@
 package com.example.pokercompanion.ui.demo
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -225,11 +227,16 @@ fun CardInputDemoScreen(
                             println("DEBUG: shouldShowSpinner = $shouldShowSpinner (force=$forceSpinner, manual=$isManuallyCalculating, state=${equityState.isCalculating})")
                             
                             if (shouldShowSpinner) {
-                                CircularProgressIndicator(
+                                Box(
                                     modifier = Modifier.size(48.dp),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    strokeWidth = 4.dp
-                                )
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(40.dp),
+                                        color = Color.Blue,  // Force blue color for visibility
+                                        strokeWidth = 6.dp
+                                    )
+                                }
                             } else {
                                 Text(
                                     text = equityState.result?.playerEquities?.firstOrNull()?.let { equity ->
