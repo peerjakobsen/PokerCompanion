@@ -82,6 +82,8 @@ fun CardInputDemoScreen(
         val holeCardCount = minOf(cardsList.size, 2)
         val communityCardCount = maxOf(0, cardsList.size - 2)
         
+        println("DEBUG: LaunchedEffect triggered - cards=${cardsList.size}, opponents=$opponentCount, monteCarlo=${equityConfiguration.useMonteCarloCalculation}")
+        
         // Only calculate in these scenarios:
         // 1. Have exactly 2 hole cards (pre-flop)
         // 2. Have 2 hole cards + 3+ community cards (flop/turn/river)
@@ -91,11 +93,13 @@ fun CardInputDemoScreen(
             else -> false  // Skip calculations for 3rd and 4th cards
         }
         
+        println("DEBUG: shouldCalculate = $shouldCalculate (holeCards=$holeCardCount, communityCards=$communityCardCount)")
+        
         if (shouldCalculate && equityConfiguration.useMonteCarloCalculation) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
-            println("DEBUG: Using Monte Carlo calculation")
+            println("DEBUG: Using Monte Carlo calculation - SETTING isManuallyCalculating = true")
             
             // Set manual calculating state immediately for UI
             isManuallyCalculating = true
@@ -108,6 +112,7 @@ fun CardInputDemoScreen(
             equityViewModel.calculateEquity(playerHands, communityCards)
         } else {
             // Reset manual calculating state for simple mode
+            println("DEBUG: Not using Monte Carlo or shouldCalculate=false - SETTING isManuallyCalculating = false")
             isManuallyCalculating = false
         }
     }
