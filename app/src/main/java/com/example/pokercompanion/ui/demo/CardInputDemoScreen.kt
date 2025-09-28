@@ -61,9 +61,10 @@ fun CardInputDemoScreen(
     val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
     
     // Reset manual calculating state when calculation completes
-    LaunchedEffect(equityState.result, equityState.error, equityState.isCalculating) {
-        if (!equityState.isCalculating && (equityState.result != null || equityState.error != null)) {
-            println("DEBUG: Resetting isManuallyCalculating - result=${equityState.result != null}, error=${equityState.error != null}")
+    LaunchedEffect(equityState.isCalculating) {
+        // Only reset when calculation actually finishes (isCalculating goes from true to false)
+        if (!equityState.isCalculating && isManuallyCalculating) {
+            println("DEBUG: Calculation finished - resetting isManuallyCalculating")
             isManuallyCalculating = false
         }
     }
