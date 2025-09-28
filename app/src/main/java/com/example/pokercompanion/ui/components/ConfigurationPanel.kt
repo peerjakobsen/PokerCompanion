@@ -101,14 +101,14 @@ fun ConfigurationPanel(
                     )
                 }
 
-                // Debounce delay slider
+                // Auto-Calculate Delay slider
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Debounce Delay",
+                            text = "Auto-Calculate Delay",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
