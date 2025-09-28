@@ -167,7 +167,7 @@ class EnhancedCardInputViewModel @Inject constructor(
                 println("DEBUG: ViewModel state after setting calculating: isCalculating=${_equityState.value.isCalculating}")
 
                 // Small delay to ensure UI observes the true state
-                delay(50)
+                delay(200)  // Increased to 200ms for better visibility
 
                 val result = equityRepository.calculateEquity(
                     playerHands = playerHands,

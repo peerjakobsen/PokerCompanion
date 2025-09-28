@@ -257,13 +257,13 @@ fun CardInputDemoScreen(
                             
                             if (shouldShowSpinner) {
                                 Box(
-                                    modifier = Modifier.size(48.dp),
+                                    modifier = Modifier.size(60.dp),  // Larger size
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        modifier = Modifier.size(40.dp),
-                                        color = Color.Blue,  // Force blue color for visibility
-                                        strokeWidth = 6.dp
+                                        modifier = Modifier.size(50.dp),  // Larger spinner
+                                        color = Color.Red,  // Bright red for maximum visibility
+                                        strokeWidth = 8.dp  // Thicker stroke
                                     )
                                 }
                             } else {
