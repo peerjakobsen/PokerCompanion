@@ -51,7 +51,7 @@ fun CardInputDemoScreen(
     var showRankSelector by remember { mutableStateOf(false) }
     var currentSuit: Suit? by remember { mutableStateOf(null) }
     var opponentCount by remember { mutableStateOf(1) }
-    var stealthMode by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     
     var isManuallyCalculating by remember { mutableStateOf(false) }
     
@@ -156,10 +156,10 @@ fun CardInputDemoScreen(
             }
             
             Button(
-                onClick = { stealthMode = !stealthMode },
+                onClick = { showSettings = !showSettings },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(if (stealthMode) "Normal Mode" else "Stealth Mode")
+                Text(if (showSettings) "Hide Settings" else "Show Settings")
             }
         }
         
@@ -370,13 +370,6 @@ fun CardInputDemoScreen(
                             MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                if (stealthMode) {
-                    Text(
-                        text = "🥷 Stealth Mode Active",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
             }
         }
         
@@ -389,13 +382,15 @@ fun CardInputDemoScreen(
             color = MaterialTheme.colorScheme.onSurface
         )
         
-        // Configuration Panel
-        ConfigurationPanel(
-            configuration = equityConfiguration,
-            onConfigurationChange = { newConfig ->
-                equityViewModel.updateEquityConfiguration(newConfig)
-            }
-        )
+        // Configuration Panel (collapsible)
+        if (showSettings) {
+            ConfigurationPanel(
+                configuration = equityConfiguration,
+                onConfigurationChange = { newConfig ->
+                    equityViewModel.updateEquityConfiguration(newConfig)
+                }
+            )
+        }
         
         // Display all four suits
         Suit.values().forEach { suit ->
@@ -408,7 +403,6 @@ fun CardInputDemoScreen(
                 cards = suitCards.take(5) + List(maxOf(0, 5 - suitCards.size)) { null },
                 selectedCards = selectedCards,
                 invalidCards = invalidCards,
-                stealthMode = stealthMode,
                 onCardClick = { index ->
                     // Show rank selector for empty slots or existing cards
                     currentSuit = suit
@@ -434,7 +428,6 @@ fun CardInputDemoScreen(
         
         RankSelector(
             availableRanks = availableRanks,
-            stealthMode = stealthMode,
             onRankSelected = { rank ->
                 selectedCards = selectedCards + PlayingCard(rank, currentSuit!!)
                 showRankSelector = false
