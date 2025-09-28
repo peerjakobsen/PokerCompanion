@@ -37,6 +37,7 @@ import com.example.pokercompanion.viewmodel.EnhancedCardInputViewModel
 import com.example.pokercompanion.model.Rank
 import com.example.pokercompanion.model.Suit
 import com.example.pokercompanion.ui.components.CardSuitRow
+import com.example.pokercompanion.ui.components.ConfigurationPanel
 import com.example.pokercompanion.ui.components.RankSelector
 import com.example.pokercompanion.ui.theme.PokerCompanionTheme
 
@@ -51,9 +52,10 @@ fun CardInputDemoScreen(
     var stealthMode by remember { mutableStateOf(false) }
     
     val equityState by equityViewModel.equityState.collectAsStateWithLifecycle()
+    val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
     
     // Calculate equity when cards or opponent count changes
-    LaunchedEffect(selectedCards, opponentCount) {
+    LaunchedEffect(selectedCards, opponentCount, equityConfiguration.useMonteCarloCalculation) {
         val cardsList = selectedCards.toList()
         val holeCardCount = minOf(cardsList.size, 2)
         val communityCardCount = maxOf(0, cardsList.size - 2)
@@ -67,33 +69,11 @@ fun CardInputDemoScreen(
             else -> false  // Skip calculations for 3rd and 4th cards
         }
         
-        if (shouldCalculate) {
+        if (shouldCalculate && equityConfiguration.useMonteCarloCalculation) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
-            println("DEBUG: Starting equity calculation for ${holeCards.size} hole cards, ${communityCards.size} community cards, $opponentCount opponents")
-            
-            // Simple fallback calculation for immediate response
-            if (communityCards.isEmpty()) {
-                // Pre-flop: Use simple hand strength estimation
-                val card1 = cardsList[0]
-                val card2 = cardsList[1]
-                val isPair = card1.rank == card2.rank
-                val isAce = card1.rank.name == "ACE" || card2.rank.name == "ACE"
-                val isKing = card1.rank.name == "KING" || card2.rank.name == "KING"
-                
-                val estimatedEquity = when {
-                    isPair && (isAce || isKing) -> 0.85 - (opponentCount * 0.05) // AA, KK
-                    isPair -> 0.70 - (opponentCount * 0.08) // Other pairs
-                    isAce && isKing -> 0.65 - (opponentCount * 0.06) // AK
-                    isAce || isKing -> 0.55 - (opponentCount * 0.07) // Ace or King high
-                    else -> 0.35 - (opponentCount * 0.04) // Other hands
-                }.coerceIn(0.05, 0.95)
-                
-                println("DEBUG: Using simple estimation: $estimatedEquity")
-                // For now, skip the complex calculation and show estimate
-                return@LaunchedEffect
-            }
+            println("DEBUG: Using Monte Carlo calculation")
             
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
@@ -220,29 +200,41 @@ fun CardInputDemoScreen(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         
-                        // Calculate simple equity estimation for immediate display
-                        val cardsList = selectedCards.toList()
-                        val card1 = cardsList[0]
-                        val card2 = cardsList[1]
-                        val isPair = card1.rank == card2.rank
-                        val isAce = card1.rank.name == "ACE" || card2.rank.name == "ACE"
-                        val isKing = card1.rank.name == "KING" || card2.rank.name == "KING"
-                        
-                        val estimatedEquity = when {
-                            isPair && (isAce || isKing) -> 0.85 - (opponentCount * 0.05) // AA, KK
-                            isPair -> 0.70 - (opponentCount * 0.08) // Other pairs
-                            isAce && isKing -> 0.65 - (opponentCount * 0.06) // AK
-                            isAce || isKing -> 0.55 - (opponentCount * 0.07) // Ace or King high
-                            else -> 0.35 - (opponentCount * 0.04) // Other hands
-                        }.coerceIn(0.05, 0.95)
-                        
-                        if (equityState.isCalculating) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(48.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                strokeWidth = 4.dp
-                            )
+                        if (equityConfiguration.useMonteCarloCalculation) {
+                            // Monte Carlo mode - show spinner during calculation, then result
+                            if (equityState.isCalculating) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(48.dp),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    strokeWidth = 4.dp
+                                )
+                            } else {
+                                Text(
+                                    text = equityState.result?.playerEquities?.firstOrNull()?.let { equity ->
+                                        "${(equity * 100).coerceAtLeast(0.0).toInt()}%"
+                                    } ?: "-%",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         } else {
+                            // Simple estimation mode - instant calculation
+                            val cardsList = selectedCards.toList()
+                            val card1 = cardsList[0]
+                            val card2 = cardsList[1]
+                            val isPair = card1.rank == card2.rank
+                            val isAce = card1.rank.name == "ACE" || card2.rank.name == "ACE"
+                            val isKing = card1.rank.name == "KING" || card2.rank.name == "KING"
+                            
+                            val estimatedEquity = when {
+                                isPair && (isAce || isKing) -> 0.85 - (opponentCount * 0.05) // AA, KK
+                                isPair -> 0.70 - (opponentCount * 0.08) // Other pairs
+                                isAce && isKing -> 0.65 - (opponentCount * 0.06) // AK
+                                isAce || isKing -> 0.55 - (opponentCount * 0.07) // Ace or King high
+                                else -> 0.35 - (opponentCount * 0.04) // Other hands
+                            }.coerceIn(0.05, 0.95)
+                            
                             Text(
                                 text = "${(estimatedEquity * 100).toInt()}%",
                                 style = MaterialTheme.typography.headlineMedium,
@@ -363,6 +355,14 @@ fun CardInputDemoScreen(
                 fontWeight = FontWeight.SemiBold
             ),
             color = MaterialTheme.colorScheme.onSurface
+        )
+        
+        // Configuration Panel
+        ConfigurationPanel(
+            configuration = equityConfiguration,
+            onConfigurationChange = { newConfig ->
+                equityViewModel.updateEquityConfiguration(newConfig)
+            }
         )
         
         // Display all four suits

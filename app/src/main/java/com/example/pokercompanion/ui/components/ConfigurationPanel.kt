@@ -37,6 +37,33 @@ fun ConfigurationPanel(
             }
 
             if (expanded) {
+                // Calculation method toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Calculation Method",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = if (configuration.useMonteCarloCalculation) "Monte Carlo (Precise)" else "Simple (Fast)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = configuration.useMonteCarloCalculation,
+                        onCheckedChange = { useMonteCarlo ->
+                            onConfigurationChange(
+                                configuration.copy(useMonteCarloCalculation = useMonteCarlo)
+                            )
+                        }
+                    )
+                }
+
                 // Auto-calculate toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
