@@ -71,6 +71,8 @@ fun CardInputDemoScreen(
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
             
+            println("DEBUG: Starting equity calculation for ${holeCards.size} hole cards, ${communityCards.size} community cards, $opponentCount opponents")
+            
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
             equityViewModel.calculateEquity(playerHands, communityCards)
@@ -195,6 +197,12 @@ fun CardInputDemoScreen(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
+                        
+                        // Debug info
+                        println("DEBUG: equityState.isCalculating = ${equityState.isCalculating}")
+                        println("DEBUG: equityState.result = ${equityState.result}")
+                        println("DEBUG: equityState.error = ${equityState.error}")
+                        
                         if (equityState.isCalculating) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(48.dp),
