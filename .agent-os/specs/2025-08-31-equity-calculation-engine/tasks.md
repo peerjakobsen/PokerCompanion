@@ -95,21 +95,21 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 ### Task 5: UI Components and Visualization
 **Objective:** Create Compose UI components to display equity calculations and integrate with existing card input system
 
-- [ ] 5.1 Write Compose UI tests for equity visualization components
-- [ ] 5.2 Create EquityRingDisplay Compose component
-  - [ ] 5.2.1 Implement circular progress visualization for equity percentages
-  - [ ] 5.2.2 Add animated transitions for equity changes
-  - [ ] 5.2.3 Apply Material 3 styling and theming
-- [ ] 5.3 Implement EquityResultsPanel component
-  - [ ] 5.3.1 Create layout for multiple player equity display
-  - [ ] 5.3.2 Add win/tie/lose probability breakdowns
-  - [ ] 5.3.3 Implement responsive design for different screen sizes
-- [ ] 5.4 Add calculation status indicators
-  - [ ] 5.4.1 Create loading indicators for active calculations
-  - [ ] 5.4.2 Add error state displays with retry options
-  - [ ] 5.4.3 Implement calculation confidence indicators
-- [ ] 5.5 Integrate with existing card input system
-  - [ ] 5.5.1 Connect equity updates to card selection changes
-  - [ ] 5.5.2 Add smooth animations for equity transitions
-  - [ ] 5.5.3 Implement accessibility features for equity display
-- [ ] 5.6 Verify UI components with Compose UI tests and visual regression tests
+- [x] 5.1 Write Compose UI tests for equity visualization components
+- [x] 5.2 Create EquityRingDisplay Compose component
+  - [x] 5.2.1 Implement circular progress visualization for equity percentages
+  - [x] 5.2.2 Add animated transitions for equity changes
+  - [x] 5.2.3 Apply Material 3 styling and theming
+- [x] 5.3 Implement EquityResultsPanel component
+  - [x] 5.3.1 Create layout for multiple player equity display
+  - [x] 5.3.2 Add win/tie/lose probability breakdowns
+  - [x] 5.3.3 Implement responsive design for different screen sizes
+- [x] 5.4 Add calculation status indicators
+  - [x] 5.4.1 Create loading indicators for active calculations
+  - [x] 5.4.2 Add error state displays with retry options
+  - [x] 5.4.3 Implement calculation confidence indicators
+- [x] 5.5 Integrate with existing card input system
+  - [x] 5.5.1 Connect equity updates to card selection changes
+  - [x] 5.5.2 Add smooth animations for equity transitions
+  - [x] 5.5.3 Implement accessibility features for equity display
+- [x] 5.6 Verify UI components with Compose UI tests and visual regression tests
