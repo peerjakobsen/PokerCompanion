@@ -1,0 +1,115 @@
+# Spec Tasks
+
+These are the tasks to be completed for the spec detailed in @.agent-os/specs/2025-08-31-equity-calculation-engine/spec.md
+
+> Created: 2025-08-31
+> Status: Ready for Implementation
+
+## Tasks
+
+### Task 1: Core Equity Calculation Engine Implementation
+**Objective:** Implement the core Monte Carlo simulation engine and hand evaluation algorithms for Texas Hold'em equity calculations
+
+- [ ] 1.1 Write unit tests for PokerHandEvaluator class
+- [ ] 1.2 Create PokerHandEvaluator with hand ranking logic
+  - [ ] 1.2.1 Implement hand strength calculation (high card to royal flush)
+  - [ ] 1.2.2 Add hand comparison algorithms
+  - [ ] 1.2.3 Create efficient card combination generators
+- [ ] 1.3 Write unit tests for MonteCarloSimulator
+- [ ] 1.4 Implement MonteCarloSimulator class
+  - [ ] 1.4.1 Create configurable simulation iterations (1K-100K)
+  - [ ] 1.4.2 Implement random deck shuffling and dealing
+  - [ ] 1.4.3 Add multi-player equity calculation logic
+- [ ] 1.5 Create EquityCalculationEngine main interface
+  - [ ] 1.5.1 Define calculation input/output data classes
+  - [ ] 1.5.2 Implement performance optimization for mobile
+  - [ ] 1.5.3 Add memory-efficient calculation algorithms
+- [ ] 1.6 Verify core engine with comprehensive unit tests
+
+### Task 2: Performance Optimization and Caching
+**Objective:** Implement caching mechanisms and performance optimizations to achieve sub-200ms calculation times
+
+- [ ] 2.1 Write unit tests for EquityCache and performance benchmarks
+- [ ] 2.2 Create EquityCache for common scenarios
+  - [ ] 2.2.1 Implement LRU cache for frequent calculations
+  - [ ] 2.2.2 Add cache key generation for hand scenarios
+  - [ ] 2.2.3 Create cache invalidation strategies
+- [ ] 2.3 Implement calculation performance optimizations
+  - [ ] 2.3.1 Add parallel processing for multi-core devices
+  - [ ] 2.3.2 Optimize card evaluation algorithms
+  - [ ] 2.3.3 Implement early termination for obvious outcomes
+- [ ] 2.4 Add performance monitoring and benchmarking
+  - [ ] 2.4.1 Create performance measurement utilities
+  - [ ] 2.4.2 Add calculation timing metrics
+  - [ ] 2.4.3 Implement performance regression tests
+- [ ] 2.5 Memory optimization for mobile constraints
+  - [ ] 2.5.1 Minimize object allocation during calculations
+  - [ ] 2.5.2 Implement efficient data structures
+  - [ ] 2.5.3 Add memory usage monitoring
+- [ ] 2.6 Verify performance targets with integration tests
+
+### Task 3: ViewModel and State Management Integration
+**Objective:** Create ViewModel architecture to integrate equity calculations with the card input system
+
+- [ ] 3.1 Write unit tests for EquityViewModel state management
+- [ ] 3.2 Create EquityViewModel with StateFlow integration
+  - [ ] 3.2.1 Define EquityState data class with calculation results
+  - [ ] 3.2.2 Implement StateFlow for reactive equity updates
+  - [ ] 3.2.3 Add methods for triggering calculations from card input
+- [ ] 3.3 Integrate with existing CardInputViewModel
+  - [ ] 3.3.1 Add observer pattern for card selection changes
+  - [ ] 3.3.2 Implement automatic equity recalculation
+  - [ ] 3.3.3 Handle calculation loading and error states
+- [ ] 3.4 Implement calculation configuration management
+  - [ ] 3.4.1 Add user preferences for simulation precision
+  - [ ] 3.4.2 Create configuration persistence with DataStore
+  - [ ] 3.4.3 Implement dynamic precision based on device performance
+- [ ] 3.5 Add calculation cancellation and queuing
+  - [ ] 3.5.1 Implement coroutine-based calculation cancellation
+  - [ ] 3.5.2 Add calculation queue management for rapid input changes
+  - [ ] 3.5.3 Create debouncing for frequent card selection updates
+- [ ] 3.6 Verify ViewModel integration with unit and UI tests
+
+### Task 4: Repository Pattern and Data Persistence
+**Objective:** Implement repository pattern for equity calculations with caching and persistence
+
+- [ ] 4.1 Write unit tests for EquityRepository and related services
+- [ ] 4.2 Create EquityRepository interface and implementation
+  - [ ] 4.2.1 Define repository contract for equity operations
+  - [ ] 4.2.2 Implement local calculation result caching
+  - [ ] 4.2.3 Add configuration persistence and retrieval
+- [ ] 4.3 Implement CalculationHistoryService
+  - [ ] 4.3.1 Create data classes for calculation history
+  - [ ] 4.3.2 Add local storage for recent calculations
+  - [ ] 4.3.3 Implement history cleanup and size management
+- [ ] 4.4 Add dependency injection configuration
+  - [ ] 4.4.1 Configure Hilt modules for calculation engine
+  - [ ] 4.4.2 Inject dependencies into ViewModels
+  - [ ] 4.4.3 Set up proper scoping for singleton services
+- [ ] 4.5 Implement comprehensive error handling
+  - [ ] 4.5.1 Add error recovery for failed calculations
+  - [ ] 4.5.2 Create user-friendly error messages
+  - [ ] 4.5.3 Implement logging and crash reporting
+- [ ] 4.6 Verify repository layer with integration tests
+
+### Task 5: UI Components and Visualization
+**Objective:** Create Compose UI components to display equity calculations and integrate with existing card input system
+
+- [ ] 5.1 Write Compose UI tests for equity visualization components
+- [ ] 5.2 Create EquityRingDisplay Compose component
+  - [ ] 5.2.1 Implement circular progress visualization for equity percentages
+  - [ ] 5.2.2 Add animated transitions for equity changes
+  - [ ] 5.2.3 Apply Material 3 styling and theming
+- [ ] 5.3 Implement EquityResultsPanel component
+  - [ ] 5.3.1 Create layout for multiple player equity display
+  - [ ] 5.3.2 Add win/tie/lose probability breakdowns
+  - [ ] 5.3.3 Implement responsive design for different screen sizes
+- [ ] 5.4 Add calculation status indicators
+  - [ ] 5.4.1 Create loading indicators for active calculations
+  - [ ] 5.4.2 Add error state displays with retry options
+  - [ ] 5.4.3 Implement calculation confidence indicators
+- [ ] 5.5 Integrate with existing card input system
+  - [ ] 5.5.1 Connect equity updates to card selection changes
+  - [ ] 5.5.2 Add smooth animations for equity transitions
+  - [ ] 5.5.3 Implement accessibility features for equity display
+- [ ] 5.6 Verify UI components with Compose UI tests and visual regression tests

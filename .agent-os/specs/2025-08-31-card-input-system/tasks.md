@@ -92,3 +92,19 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [x] 4.5.2 Implement proper error states in StateFlow
   - [x] 4.5.3 Add logging for debugging and monitoring
 - [x] 4.6 Verify data layer with integration tests
+
+### Task 5: UI/UX Improvements and Refinements
+**Objective:** Enhance user interface based on user feedback and improve card organization
+
+- [x] 5.1 Remove instructional "How to Use" section from demo screen
+  - [x] 5.1.1 Clean up CardInputDemoScreen layout
+  - [x] 5.1.2 Optimize screen space utilization
+- [x] 5.2 Implement separate card display boxes
+  - [x] 5.2.1 Create dedicated "Hand Cards" display (2 cards max)
+  - [x] 5.2.2 Create dedicated "Table Cards" display (5 cards max)
+  - [x] 5.2.3 Add visual highlighting for active card selection area
+- [x] 5.3 Enhance card selection flow
+  - [x] 5.3.1 Highlight Hand Cards box when selecting first 2 cards
+  - [x] 5.3.2 Auto-switch highlighting to Table Cards box after 2 cards selected
+  - [x] 5.3.3 Display proper card counts (X/2 for hand, X/5 for table)
+- [x] 5.4 Verify UI improvements with user testing

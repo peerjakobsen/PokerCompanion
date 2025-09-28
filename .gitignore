@@ -97,3 +97,6 @@ Thumbs.db
 
 # Agent OS files (keep these tracked)
 !.agent-os/
+
+# Screenshots and documentation images
+screenshots/

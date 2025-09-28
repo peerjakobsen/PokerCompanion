@@ -94,11 +94,14 @@ fun CardInputDemoScreen() {
             }
         }
         
-        // Status
+        // Status - Hand Cards
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                containerColor = if (selectedCards.size < 2) 
+                    MaterialTheme.colorScheme.primaryContainer 
+                else 
+                    MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Column(
@@ -107,15 +110,58 @@ fun CardInputDemoScreen() {
                     .padding(12.dp)
             ) {
                 Text(
-                    text = "Selected Cards: ${selectedCards.size}",
+                    text = "Hand Cards: ${minOf(selectedCards.size, 2)}/2",
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (selectedCards.size < 2) 
+                        MaterialTheme.colorScheme.onPrimaryContainer 
+                    else 
+                        MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (selectedCards.isNotEmpty()) {
                     Text(
-                        text = selectedCards.joinToString(", ") { it.displayText },
+                        text = selectedCards.take(2).joinToString(", ") { it.displayText },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (selectedCards.size < 2) 
+                            MaterialTheme.colorScheme.onPrimaryContainer 
+                        else 
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        
+        // Status - Table Cards
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = if (selectedCards.size >= 2) 
+                    MaterialTheme.colorScheme.primaryContainer 
+                else 
+                    MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp)
+            ) {
+                val tableCards = selectedCards.drop(2)
+                Text(
+                    text = "Table Cards: ${tableCards.size}/5",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selectedCards.size >= 2) 
+                        MaterialTheme.colorScheme.onPrimaryContainer 
+                    else 
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (tableCards.isNotEmpty()) {
+                    Text(
+                        text = tableCards.joinToString(", ") { it.displayText },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (selectedCards.size >= 2) 
+                            MaterialTheme.colorScheme.onPrimaryContainer 
+                        else 
+                            MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (stealthMode) {
@@ -164,46 +210,6 @@ fun CardInputDemoScreen() {
         }
         
         Spacer(modifier = Modifier.height(24.dp))
-        
-        // Instructions
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = "How to Use",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                listOf(
-                    "👆 Tap empty slot to add a card",
-                    "📱 Feel haptic feedback on interactions", 
-                    "🔄 Long press to remove cards",
-                    "🃏 Same ranks allowed in different suits (e.g., A♠ and A♥)",
-                    "🥷 Toggle stealth mode for discrete play",
-                    "🔊 Screen reader accessible"
-                ).forEach { instruction ->
-                    Text(
-                        text = instruction,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-            }
-        }
     }
     
     // Rank selector overlay
