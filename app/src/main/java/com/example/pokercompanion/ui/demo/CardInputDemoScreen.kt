@@ -53,23 +53,15 @@ fun CardInputDemoScreen(
     var opponentCount by remember { mutableStateOf(1) }
     var stealthMode by remember { mutableStateOf(false) }
     
-    var debugInfo by remember { mutableStateOf("Debug: Ready") }
     var isManuallyCalculating by remember { mutableStateOf(false) }
-    var forceSpinner by remember { mutableStateOf(false) }
     
     val equityState by equityViewModel.equityState.collectAsStateWithLifecycle()
     val equityConfiguration by equityViewModel.equityConfiguration.collectAsStateWithLifecycle()
-    
-    // Debug: Log state changes
-    LaunchedEffect(equityState.isCalculating) {
-        println("DEBUG: UI observed equityState.isCalculating = ${equityState.isCalculating}")
-    }
     
     // Reset manual calculating state when calculation completes
     LaunchedEffect(equityState.isCalculating) {
         // Only reset when calculation actually finishes (isCalculating goes from true to false)
         if (!equityState.isCalculating && isManuallyCalculating) {
-            println("DEBUG: Calculation finished - resetting isManuallyCalculating")
             isManuallyCalculating = false
         }
     }
@@ -78,7 +70,6 @@ fun CardInputDemoScreen(
     LaunchedEffect(isManuallyCalculating) {
         if (isManuallyCalculating) {
             delay(10000) // 10 seconds timeout
-            println("DEBUG: Timeout - forcing spinner reset")
             isManuallyCalculating = false
         }
     }
@@ -89,9 +80,6 @@ fun CardInputDemoScreen(
         val holeCardCount = minOf(cardsList.size, 2)
         val communityCardCount = maxOf(0, cardsList.size - 2)
         
-        println("DEBUG: LaunchedEffect triggered - cards=${cardsList.size}, opponents=$opponentCount, monteCarlo=${equityConfiguration.useMonteCarloCalculation}")
-        debugInfo = "Cards: ${cardsList.size}, MC: ${equityConfiguration.useMonteCarloCalculation}"
-        
         // Only calculate in these scenarios:
         // 1. Have exactly 2 hole cards (pre-flop)
         // 2. Have 2 hole cards + 3+ community cards (flop/turn/river)
@@ -101,15 +89,9 @@ fun CardInputDemoScreen(
             else -> false  // Skip calculations for 3rd and 4th cards
         }
         
-        println("DEBUG: shouldCalculate = $shouldCalculate (holeCards=$holeCardCount, communityCards=$communityCardCount)")
-        debugInfo = "Should calc: $shouldCalculate (H:$holeCardCount, C:$communityCardCount)"
-        
         if (shouldCalculate && equityConfiguration.useMonteCarloCalculation) {
             val holeCards = CardConverter.toEquityCards(cardsList.take(2))
             val communityCards = CardConverter.toEquityCards(cardsList.drop(2))
-            
-            println("DEBUG: Using Monte Carlo calculation - SETTING isManuallyCalculating = true")
-            debugInfo = "Monte Carlo: STARTING calculation"
             
             // Clear previous result to prevent immediate reset
             equityViewModel.clearEquityResult()
@@ -117,16 +99,11 @@ fun CardInputDemoScreen(
             // Set manual calculating state immediately for UI
             isManuallyCalculating = true
             
-            // Set calculating state immediately for spinner
-            equityViewModel.setCalculatingState(true)
-            
             // Use the repository method that takes opponent count
             val playerHands = listOf(holeCards) + List(opponentCount) { emptyList() }
             equityViewModel.calculateEquity(playerHands, communityCards)
         } else {
             // Reset manual calculating state for simple mode
-            println("DEBUG: Not using Monte Carlo or shouldCalculate=false - SETTING isManuallyCalculating = false")
-            debugInfo = "Simple mode or no calc needed"
             isManuallyCalculating = false
         }
     }
@@ -252,18 +229,15 @@ fun CardInputDemoScreen(
                         
                         if (equityConfiguration.useMonteCarloCalculation) {
                             // Monte Carlo mode - show spinner during calculation, then result
-                            val shouldShowSpinner = forceSpinner || isManuallyCalculating || equityState.isCalculating
-                            println("DEBUG: shouldShowSpinner = $shouldShowSpinner (force=$forceSpinner, manual=$isManuallyCalculating, state=${equityState.isCalculating})")
-                            
-                            if (shouldShowSpinner) {
+                            if (isManuallyCalculating || equityState.isCalculating) {
                                 Box(
-                                    modifier = Modifier.size(60.dp),  // Larger size
+                                    modifier = Modifier.size(48.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        modifier = Modifier.size(50.dp),  // Larger spinner
-                                        color = Color.Red,  // Bright red for maximum visibility
-                                        strokeWidth = 8.dp  // Thicker stroke
+                                        modifier = Modifier.size(40.dp),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        strokeWidth = 4.dp
                                     )
                                 }
                             } else {
@@ -419,32 +393,8 @@ fun CardInputDemoScreen(
         ConfigurationPanel(
             configuration = equityConfiguration,
             onConfigurationChange = { newConfig ->
-                println("DEBUG: Configuration changed - useMonteCarloCalculation = ${newConfig.useMonteCarloCalculation}")
                 equityViewModel.updateEquityConfiguration(newConfig)
             }
-        )
-        
-        // DEBUG: Test button to force spinner
-        Button(
-            onClick = { 
-                forceSpinner = !forceSpinner
-                println("DEBUG: Force spinner = $forceSpinner")
-            }
-        ) {
-            Text("DEBUG: Toggle Spinner (${if (forceSpinner) "ON" else "OFF"})")
-        }
-        
-        // DEBUG: Show debug info on screen
-        Text(
-            text = "DEBUG: $debugInfo",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Red
-        )
-        
-        Text(
-            text = "Manual Calc: $isManuallyCalculating, Force: $forceSpinner",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Red
         )
         
         // Display all four suits
