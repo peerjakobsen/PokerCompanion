@@ -27,14 +27,17 @@ class EnhancedCardInputViewModel @Inject constructor(
     private val _equityState = MutableStateFlow(EquityState())
     val equityState: StateFlow<EquityState> = _equityState.asStateFlow()
 
-    val equityConfiguration: StateFlow<EquityConfiguration> = equityRepository.getConfiguration()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = EquityConfiguration()
-        )
+    private val _equityConfiguration = MutableStateFlow(EquityConfiguration())
+    val equityConfiguration: StateFlow<EquityConfiguration> = _equityConfiguration.asStateFlow()
 
     init {
+        // Initialize configuration from repository
+        viewModelScope.launch {
+            equityRepository.getConfiguration().collect { config ->
+                _equityConfiguration.value = config
+            }
+        }
+        
         // Observe card changes and trigger equity calculations
         viewModelScope.launch {
             combine(uiState, equityConfiguration) { state, config ->
@@ -131,6 +134,9 @@ class EnhancedCardInputViewModel @Inject constructor(
     fun updateEquityConfiguration(config: EquityConfiguration) {
         viewModelScope.launch {
             try {
+                // Update the local state flow immediately for UI responsiveness
+                _equityConfiguration.value = config
+                // Also update the repository
                 equityRepository.updateConfiguration(config)
             } catch (e: Exception) {
                 _equityState.value = _equityState.value.copy(
